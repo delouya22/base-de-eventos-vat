@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Base de Eventos — VAT-SP</title>
+<style>
+:root{--ink:#1c2733;--mut:#5d6b7a;--line:#dde3e9;--bg:#f4f6f8;--card:#fff;--acc:#1f5f7a;--acc2:#e8f1f5;--warn:#b45309;--err:#b42318;--ok:#17803d}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%}
+body{font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--line);background:#fff;border-radius:6px;padding:6px 12px}
+button:hover{border-color:#b9c4cd;background:#fafbfc}
+button.primary{background:var(--acc);border-color:var(--acc);color:#fff}
+button.primary:hover{background:#184d64}
+button.ghost{background:transparent}
+button.danger{color:var(--err)}
+button.sm{padding:2px 8px;font-size:12px}
+input,select,textarea{width:100%;border:1px solid var(--line);border-radius:6px;padding:6px 8px;background:#fff}
+input:focus,select:focus,textarea:focus{outline:2px solid #9cc7d8;border-color:var(--acc)}
+textarea{min-height:64px;resize:vertical}
+label{display:block;font-size:12px;color:var(--mut);margin:0 0 3px;font-weight:600}
+header#top{display:flex;align-items:center;gap:14px;padding:10px 20px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5;flex-wrap:wrap}
+header h1{font-size:17px;margin:0;font-weight:700;color:var(--acc)}
+#status{font-size:12.5px;color:var(--mut);flex:1;min-width:240px}
+#status b.dirty{color:var(--warn)}#status b.clean{color:var(--ok)}
+nav#tabs{display:flex;gap:2px;padding:0 20px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:53px;z-index:4;overflow-x:auto}
+nav#tabs button{border:0;border-bottom:3px solid transparent;border-radius:0;background:none;padding:10px 14px;color:var(--mut);white-space:nowrap}
+nav#tabs button.on{color:var(--acc);border-color:var(--acc);font-weight:600}
+nav#tabs .n{background:var(--acc2);color:var(--acc);border-radius:10px;padding:0 7px;font-size:11px;margin-left:5px}
+nav#tabs .n.w{background:#fdecc8;color:var(--warn)}
+main{padding:18px 20px 60px;max-width:1500px;margin:0 auto}
+.bar{display:flex;gap:10px;align-items:end;flex-wrap:wrap;margin-bottom:12px}
+.bar .f{min-width:130px}.bar .grow{flex:1;min-width:220px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:14px}
+.card h3{margin:0 0 8px;font-size:15px}
+table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+th{background:#eef2f5;text-align:left;font-size:12px;color:var(--mut);padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:8px 10px;border-bottom:1px solid #edf0f3;vertical-align:top}
+tr.row{cursor:pointer}tr.row:hover td{background:#f7fafc}
+td.nm{min-width:260px;max-width:460px}td.sm,th.sm{white-space:nowrap}
+.mut{color:var(--mut)}.small{font-size:12px}
+.badge{display:inline-block;min-width:22px;text-align:center;border-radius:5px;padding:0 6px;font-weight:700;font-size:12px;background:#e5e9ed;color:#44525f}
+.g-A{background:#d6f0de;color:#0f6a33}.g-B{background:#e2f2d0;color:#3d6a0e}.g-C{background:#fdf0c4;color:#8a6200}.g-D{background:#fde0c4;color:#9a4a00}.g-E{background:#ececec;color:#555}
+.tag{display:inline-block;background:var(--acc2);color:var(--acc);border-radius:10px;padding:0 8px;font-size:11.5px;margin:1px 3px 1px 0}
+.flag{color:var(--warn);font-weight:700;cursor:help}.flag.e{color:var(--err)}
+.chg{font-size:11px;font-weight:700;border-radius:4px;padding:0 5px;margin-left:6px}
+.chg.novo{background:#d6f0de;color:#0f6a33}.chg.alterado{background:#fdf0c4;color:#8a6200}
+#drawer-bg{position:fixed;inset:0;background:rgba(20,30,40,.35);z-index:20}
+#drawer{position:fixed;top:0;right:0;bottom:0;width:min(980px,100%);background:var(--bg);z-index:21;display:flex;flex-direction:column;box-shadow:-8px 0 30px rgba(0,0,0,.18)}
+.dr-head{display:flex;align-items:center;gap:10px;padding:12px 18px;background:#fff;border-bottom:1px solid var(--line)}
+.dr-head .t{flex:1;font-size:16px;font-weight:700}
+.dr-body{overflow:auto;padding:16px 18px 80px;flex:1}
+.dr-body section{background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:14px}
+.dr-body h3{margin:0 0 10px;font-size:14px;display:flex;align-items:center;gap:10px}
+.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:10px 12px}
+.c2{grid-column:span 2}.c3{grid-column:span 3}.c4{grid-column:span 4}.c5{grid-column:span 5}.c6{grid-column:span 6}.c8{grid-column:span 8}.c12{grid-column:span 12}
+.arow{display:grid;grid-template-columns:70px 1.6fr 1fr 1.4fr 30px;gap:8px;align-items:center;margin-bottom:6px}
+.arow.h{font-size:11.5px;color:var(--mut);font-weight:600}
+.src{border:1px solid var(--line);border-radius:8px;padding:10px;margin-bottom:10px;background:#fbfcfd}
+.src.hl{outline:2px solid var(--acc)}
+.src .sh{display:flex;align-items:center;gap:8px;margin-bottom:8px;font-weight:600}
+.hint{font-size:12px;color:var(--ok);margin-top:3px}.hint.w{color:var(--warn)}
+.chips button{border-radius:12px;padding:0 9px;font-size:11.5px;margin:2px 3px 0 0}
+dialog{border:0;border-radius:12px;padding:0;box-shadow:0 20px 60px rgba(0,0,0,.3);width:min(520px,94vw)}
+dialog::backdrop{background:rgba(20,30,40,.4)}
+dialog form{padding:18px 20px}dialog h3{margin:0 0 10px}
+.dfields{display:grid;gap:10px}.dbtns{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:50;display:flex;flex-direction:column;gap:6px;align-items:center}
+#toast div{background:#1c2733;color:#fff;padding:9px 16px;border-radius:8px;box-shadow:0 6px 20px rgba(0,0,0,.25);max-width:80vw}
+.tx-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(440px,1fr));gap:14px}
+.tx-row{display:grid;grid-template-columns:1fr 1.4fr 40px 66px;gap:6px;margin-bottom:5px;align-items:center}
+.issue{padding:6px 0;border-bottom:1px solid #edf0f3;display:flex;gap:10px;cursor:pointer}
+.issue:hover{background:#f7fafc}
+.sev{font-weight:700;min-width:46px}.sev.erro{color:var(--err)}.sev.aviso{color:var(--warn)}
+.ver{display:grid;grid-template-columns:70px 1fr auto;gap:12px;align-items:start;padding:12px 0;border-bottom:1px solid #edf0f3}
+.ver:last-child{border:0}
+details summary{cursor:pointer;color:var(--acc)}
+.empty{padding:30px;text-align:center;color:var(--mut)}
+h2.pg{margin:0 0 4px;font-size:18px}
+#login{position:fixed;inset:0;background:var(--bg);z-index:100;display:flex;align-items:center;justify-content:center}
+#login .box{background:#fff;border:1px solid var(--line);border-radius:14px;padding:30px 34px;width:min(420px,92vw);text-align:center;box-shadow:0 10px 40px rgba(0,0,0,.08)}
+#login h1{color:var(--acc);font-size:20px;margin:0 0 6px}#login p{color:var(--mut);margin:6px 0 18px}
+@media(max-width:800px){.grid>*{grid-column:span 12!important}.arow{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<header id="top">
+  <h1>Base de Eventos — VAT-SP</h1>
+  <div id="status"></div>
+  <span id="who" class="mut small"></span><button id="bOut" hidden>Sair</button>
+  <button id="bImp" title="Substitui a base atual por uma planilha .xlsx (ou backup .json)">Importar .xlsx</button>
+  <button id="bBak" title="Baixa tudo (base + versões) em um arquivo .json">Backup .json</button>
+  <button id="bExp" class="primary" title="Gera o .xlsx e guarda esta versão no histórico">Exportar versão .xlsx</button>
+</header>
+<nav id="tabs"></nav>
+<main id="main"></main>
+<div id="drawer-bg" hidden></div>
+<aside id="drawer" hidden></aside>
+<div id="login" hidden><div class="box"><h1>Base de Eventos — VAT-SP</h1><p id="loginMsg">Acesso restrito.</p><form id="loginForm" style="display:grid;gap:10px;text-align:left"><input id="lgEmail" type="email" autocomplete="username" placeholder="E-mail" required><input id="lgPass" type="password" autocomplete="current-password" placeholder="Senha" required><button class="primary" type="submit">Entrar</button><a href="#" id="lgReset" class="small" style="text-align:center">Esqueci a senha</a></form><button id="bOut2" class="ghost" hidden>Sair</button></div></div>
+<dialog id="dlg"></dialog>
+<div id="toast"></div>
+<input type="file" id="fileIn" accept=".xlsx,.json" hidden>
+<datalist id="dl-atores"></datalist>
+<datalist id="dl-locais"></datalist>
+<script src="firebase-config.js"></script>
+<script>
+'use strict';
+const SEED = /*__SEED__*/null;
+const LS_DB='vatbase.v1.db', LS_SNAP='vatbase.v1.snaps';
+const C={rep:'Repertório de ação',forma:'Forma de participação',tipoF:'Tipo de fonte',grau:'Grau de evidência',sn:'Sim/Não',tipoA:'Tipo de ator',papel:'Papel no evento'};
+const DEFAULT_TAX={
+ [C.rep]:['Manifestação/Ato de rua','Reunião interna','Audiência pública','Campanha digital','Greve/Paralisação','Assembleia/Plenária','Ato jurídico/institucional','Reunião com sindicato/partido','Entrevista/Divulgação','Post nas redes sociais','Abaixo-assinado','Pronunciamento em Comissão / Plenário do Legislativo','Nota à Imprensa','Outro'].map(v=>({v,d:''})),
+ [C.forma]:[['Participei','Presença física/direta do pesquisador'],['Organizador','Pesquisador ajudou a organizar o evento'],['Observador','Pesquisador observou sem participar ativamente'],['Representante','Pesquisador representou o VAT-SP no evento'],['Não participei','Evento reconstruído só por fontes externas']].map(([v,d])=>({v,d})),
+ [C.tipoF]:['Instagram','Outra rede social','Matéria jornalística','Vídeo/YouTube','Documento institucional','Entrevista','Registro próprio','Relato de terceiro','Tik Tok','Abaixo-assinado','X'].map(v=>({v,d:''})),
+ [C.grau]:[['A','Confirmado por múltiplas fontes independentes'],['B','Confirmado por fonte primária (documento/registro direto)'],['C','Confirmado por fonte secundária única (ex.: 1 matéria)'],['D','Relato pessoal/participante, sem documentação externa'],['E','Hipótese/indício — memória do pesquisador sem confirmação']].map(([v,d])=>({v,d})),
+ [C.sn]:[{v:'Sim',d:''},{v:'Não',d:''}],
+ [C.tipoA]:['Movimento','Mandato/parlamentar','Sindicato','Partido','ONG/Associação','Órgão público','Outro','Pessoa ou Personalidade','Central Sindical','Político no Executivo','Jornalista'].map(v=>({v,d:''})),
+ [C.papel]:['Protagonista','Organizador','Apoiador','Aliado externo','Alvo/Contraparte','Outro'].map(v=>({v,d:''}))
+};
+const PRECISOES=['Dia exato','Mês aproximado','Ano aproximado'];
+const $=(s,r=document)=>r.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm=s=>String(s??'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().trim();
+const clone=o=>JSON.parse(JSON.stringify(o));
+const brDate=iso=>iso?iso.split('-').reverse().join('/'):'';
+const brTs=ts=>{const d=new Date(ts);return d.toLocaleDateString('pt-BR')+' '+d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});};
+const dashOnly=s=>/^[-–—_.\s]*$/.test(s);
+const cl1=s=>{s=String(s??'').replace(/\s+/g,' ').trim();return dashOnly(s)?'':s;};
+const clN=s=>{s=String(s??'').replace(/\r/g,'').trim();return dashOnly(s)?'':s;};
+const push=(m,k,v)=>{let a=m.get(k);if(!a)m.set(k,a=[]);a.push(v);};
+function nextId(prefix,list,key,pad){let m=0;for(const x of list){const mm=String(x[key]||'').match(/^(\D+)(\d+)$/);if(mm&&mm[1]===prefix)m=Math.max(m,+mm[2]);}return prefix+String(m+1).padStart(pad,'0');}
+function emptyDB(){return{eventos:[],fontes:[],atores:[],ea:[],tax:clone(DEFAULT_TAX)};}
+let DB=emptyDB();
+const vals=cat=>(DB.tax[cat]||[]).map(x=>x.v);
+const mkEv=o=>({id:o.id||'',data:o.data||'',precisao:o.precisao||'Dia exato',nome:o.nome||'',local:o.local||'',repertorio:o.repertorio||'',atorPrincipal:o.atorPrincipal||'',pauta:o.pauta||'',resultado:o.resultado||'',participei:o.participei||'Não',forma:o.forma||'',tags:o.tags||''});
+const mkFo=o=>({id:o.id||'',eventoId:o.eventoId||'',tipo:o.tipo||'',principal:o.principal||'',url:o.url||'',data:o.data||'',proprio:o.proprio||'Não',grau:o.grau||'',conflitos:o.conflitos||'Não',obs:o.obs||'',arquivo:o.arquivo||'',acessado:o.acessado||''});
+const mkAt=o=>({id:o.id||'',nome:o.nome||'',tipo:o.tipo||'',sigla:o.sigla||'',obs:o.obs||''});
+const mkEA=o=>({eventoId:o.eventoId||'',ator:o.ator||'',papel:o.papel||'',obs:o.obs||''});
+function buildIdx(db=DB){const f=new Map(),a=new Map();for(const x of db.fontes)push(f,x.eventoId,x);for(const x of db.ea)push(a,x.eventoId,x);return{f,a};}
+const gradeRank=(g,db=DB)=>{const i=(db.tax[C.grau]||[]).findIndex(x=>x.v===g);return i<0?99:i;};
+function evStats(e,ix,db=DB){const fs=ix.f.get(e.id)||[];let best='';for(const f of fs)if(f.grau&&(best===''||gradeRank(f.grau,db)<gradeRank(best,db)))best=f.grau;return{nF:fs.length,grau:best,nA:(ix.a.get(e.id)||[]).length};}
+// ---------- estável / diff ----------
+function stable(db){const by=(k)=>(a,b)=>String(a[k]).localeCompare(String(b[k]));return JSON.stringify({e:[...db.eventos].sort(by('id')),f:[...db.fontes].sort(by('id')),a:[...db.atores].sort(by('id')),ea:[...db.ea].sort((a,b)=>(a.eventoId+a.ator+a.papel).localeCompare(b.eventoId+b.ator+b.papel)),t:db.tax});}
+function sigMap(db){const ix=buildIdx(db),m=new Map();for(const e of db.eventos){const fs=[...(ix.f.get(e.id)||[])].sort((a,b)=>a.id.localeCompare(b.id));const as=[...(ix.a.get(e.id)||[])].sort((a,b)=>(a.ator+a.papel).localeCompare(b.ator+b.papel));m.set(e.id,JSON.stringify([e,fs,as]));}return m;}
+function diffDB(o,n){const a=sigMap(o),b=sigMap(n),added=[],modified=[],removed=[];for(const[id,s]of b){if(!a.has(id))added.push(id);else if(a.get(id)!==s)modified.push(id);}for(const id of a.keys())if(!b.has(id))removed.push(id);return{added,modified,removed};}
+// ---------- XLSX: zip ----------
+const CRC_T=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0;}return t;})();
+function crc32(u8){let c=0xFFFFFFFF;for(let i=0;i<u8.length;i++)c=CRC_T[(c^u8[i])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0;}
+function zipStore(files){const enc=new TextEncoder(),chunks=[],central=[];let off=0;const n=new Date();const time=(n.getHours()<<11)|(n.getMinutes()<<5)|(n.getSeconds()>>1),date=((n.getFullYear()-1980)<<9)|((n.getMonth()+1)<<5)|n.getDate();
+ for(const f of files){const nm=enc.encode(f.name),crc=crc32(f.data),sz=f.data.length;
+  const lh=new DataView(new ArrayBuffer(30));lh.setUint32(0,0x04034b50,true);lh.setUint16(4,20,true);lh.setUint16(6,0x0800,true);lh.setUint16(8,0,true);lh.setUint16(10,time,true);lh.setUint16(12,date,true);lh.setUint32(14,crc,true);lh.setUint32(18,sz,true);lh.setUint32(22,sz,true);lh.setUint16(26,nm.length,true);lh.setUint16(28,0,true);
+  chunks.push(new Uint8Array(lh.buffer),nm,f.data);
+  const ch=new DataView(new ArrayBuffer(46));ch.setUint32(0,0x02014b50,true);ch.setUint16(4,20,true);ch.setUint16(6,20,true);ch.setUint16(8,0x0800,true);ch.setUint16(10,0,true);ch.setUint16(12,time,true);ch.setUint16(14,date,true);ch.setUint32(16,crc,true);ch.setUint32(20,sz,true);ch.setUint32(24,sz,true);ch.setUint16(28,nm.length,true);ch.setUint32(42,off,true);
+  central.push(new Uint8Array(ch.buffer),nm);off+=30+nm.length+sz;}
+ let cs=0;for(const c of central)cs+=c.length;
+ const e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,cs,true);e.setUint32(16,off,true);
+ return new Blob([...chunks,...central,new Uint8Array(e.buffer)],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});}
+async function unzip(buf){const u8=new Uint8Array(buf),dv=new DataView(buf);let e=u8.length-22;while(e>=0&&dv.getUint32(e,true)!==0x06054b50)e--;if(e<0)throw new Error('Este arquivo não parece ser um .xlsx válido.');
+ const n=dv.getUint16(e+10,true);let p=dv.getUint32(e+16,true);const out={},dec=new TextDecoder();
+ for(let i=0;i<n;i++){if(dv.getUint32(p,true)!==0x02014b50)break;const method=dv.getUint16(p+10,true),csz=dv.getUint32(p+20,true),nl=dv.getUint16(p+28,true),el=dv.getUint16(p+30,true),cl=dv.getUint16(p+32,true),lo=dv.getUint32(p+42,true);const name=dec.decode(u8.subarray(p+46,p+46+nl));p+=46+nl+el+cl;
+  const ds=lo+30+dv.getUint16(lo+26,true)+dv.getUint16(lo+28,true);out[name]={method,raw:u8.subarray(ds,ds+csz)};}
+ return out;}
+async function entText(ent){if(!ent)return null;let d=ent.raw;if(ent.method===8){if(typeof DecompressionStream==='undefined')throw new Error('Seu navegador não suporta ler .xlsx. Use Chrome, Edge ou Firefox atualizados.');d=new Uint8Array(await new Response(new Blob([d]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());}else if(ent.method!==0)throw new Error('Compressão do .xlsx não suportada.');return new TextDecoder().decode(d);}
+// ---------- XLSX: leitura ----------
+const colIdx=s=>{let n=0;for(const ch of s)n=n*26+ch.charCodeAt(0)-64;return n-1;};
+const colName=i=>{let s='';i++;while(i>0){const m=(i-1)%26;s=String.fromCharCode(65+m)+s;i=Math.floor((i-1)/26);}return s;};
+const NSR='http://schemas.openxmlformats.org/officeDocument/2006/relationships';
+const tags=(el,n)=>Array.from(el.getElementsByTagNameNS('*',n));
+function parseSheet(xml,sst){const doc=new DOMParser().parseFromString(xml,'application/xml'),rows=[];
+ for(const c of tags(doc,'c')){const m=(c.getAttribute('r')||'').match(/^([A-Z]+)(\d+)$/);if(!m)continue;const ci=colIdx(m[1]),ri=+m[2]-1,t=c.getAttribute('t');let v=null;const ve=tags(c,'v')[0];
+  if(t==='inlineStr')v=tags(c,'t').map(x=>x.textContent).join('');else if(ve){const r=ve.textContent;if(t==='s')v=sst[+r];else if(t==='str'||t==='e')v=r;else if(t==='b')v=r==='1';else v=Number(r);}
+  if(v===null||v===undefined||v==='')continue;(rows[ri]||(rows[ri]=[]))[ci]=v;}
+ return rows;}
+function parseSST(xml){if(!xml)return[];const doc=new DOMParser().parseFromString(xml,'application/xml');return tags(doc,'si').map(si=>{let s='';for(const ch of si.children){if(ch.localName==='t')s+=ch.textContent;else if(ch.localName==='r')for(const t of ch.children)if(t.localName==='t')s+=t.textContent;}return s;});}
+function toISO(v){if(v==null||v==='')return'';if(typeof v==='number'){if(!isFinite(v)||v<1)return'';return new Date(Math.round((v-25569)*86400)*1000).toISOString().slice(0,10);}const s=String(v).trim();let m=s.match(/^(\d{4})-(\d{2})-(\d{2})/);if(m)return m[0];m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);if(m)return`${m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`;return'';}
+function readTable(rows,spec,idKey){let hr=-1;for(let i=0;i<Math.min(rows.length,20);i++){const r=rows[i];if(r&&r.some(x=>norm(x)===spec[idKey][0]||norm(x).startsWith(spec[idKey][0]))){hr=i;break;}}
+ if(hr<0)return null;const head=(rows[hr]||[]).map(norm),map={};
+ for(const[k,[pat,fb,exact]]of Object.entries(spec)){let i=head.findIndex(h=>exact?h===pat:h.startsWith(pat));map[k]=i>=0?i:(fb??-1);}
+ const out=[];for(let i=hr+1;i<rows.length;i++){const r=rows[i];if(!r)continue;const o={};for(const k in map)o[k]=map[k]>=0?r[map[k]]:undefined;if(o[idKey]==null||String(o[idKey]).trim()==='')continue;out.push(o);}return out;}
+async function importXlsx(buf){const z=await unzip(buf);const wbx=await entText(z['xl/workbook.xml']);if(!wbx)throw new Error('Não encontrei o conteúdo do .xlsx.');
+ const rels=new DOMParser().parseFromString(await entText(z['xl/_rels/workbook.xml.rels']),'application/xml'),rmap={};for(const r of tags(rels,'Relationship'))rmap[r.getAttribute('Id')]=r.getAttribute('Target');
+ const sst=parseSST(await entText(z['xl/sharedStrings.xml'])),sheets={};
+ for(const s of tags(new DOMParser().parseFromString(wbx,'application/xml'),'sheet')){const t=rmap[s.getAttributeNS(NSR,'id')];if(!t)continue;const path=t.startsWith('/')?t.slice(1):'xl/'+t.replace(/^\.\//,'');const x=await entText(z[path]);if(x)sheets[norm(s.getAttribute('name'))]=parseSheet(x,sst);}
+ if(!sheets.eventos)throw new Error("Não encontrei a aba 'Eventos' nessa planilha.");
+ const notes=[],db=emptyDB();
+ // taxonomia
+ const tr=sheets.taxonomia,tax={};let hdr=false;
+ if(tr)for(const r of tr){if(!r)continue;const cat=cl1(r[0]),v=cl1(r[1]);if(!hdr){if(norm(cat)==='categoria'){hdr=true;}continue;}if(!cat||!v)continue;(tax[cat]||(tax[cat]=[]));if(!tax[cat].some(x=>x.v===v))tax[cat].push({v,d:clN(r[2])});}
+ for(const k of Object.values(C))db.tax[k]=(tax[k]&&tax[k].length)?tax[k]:clone(DEFAULT_TAX[k]);
+ for(const k in tax)if(!Object.values(C).includes(k)&&tax[k].length)db.tax[k]=tax[k];
+ const addTax=(cat,v)=>{if(!v)return false;if(!db.tax[cat])db.tax[cat]=[];if(db.tax[cat].some(x=>x.v===v))return false;db.tax[cat].push({v,d:''});return true;};
+ // atores
+ const at=readTable(sheets.atores||[],{id:['id ator',0],nome:['nome do ator',1],tipo:['tipo',2],sigla:['unidade',3],obs:['observ',4]},'id')||[];
+ for(const a of at){const nome=cl1(a.nome);if(!nome)continue;if(db.atores.some(x=>norm(x.nome)===norm(nome))){notes.push(`Ator duplicado ignorado: ${nome}`);continue;}db.atores.push(mkAt({id:cl1(a.id),nome,tipo:cl1(a.tipo),sigla:cl1(a.sigla),obs:clN(a.obs)}));}
+ const actorByName=n=>db.atores.find(x=>norm(x.nome)===norm(n));
+ const ensureActor=n=>{n=cl1(n);if(!n)return'';let a=actorByName(n);if(!a){a=mkAt({id:nextId('AT',db.atores,'id',3),nome:n});db.atores.push(a);notes.push(`Ator "${n}" não estava cadastrado — foi criado na aba Atores.`);}return a.nome;};
+ // eventos
+ const ev=readTable(sheets.eventos,{id:['id evento',0],data:['data',1],nome:['nome do evento',2],local:['local',3],repertorio:['repert',4],atorPrincipal:['ator principal',5],pauta:['pauta',6],resultado:['resultado',7],participei:['participei',8],forma:['forma de part',9],precisao:['precis',-1],tags:['tags',-1]},'id')||[];
+ for(const e of ev){const id=cl1(e.id);if(db.eventos.some(x=>x.id===id)){notes.push(`ID de evento repetido ignorado: ${id}`);continue;}
+  const iso=toISO(e.data);if(!iso)notes.push(`${id}: data vazia ou não reconhecida.`);
+  let part=cl1(e.participei);if(part&&!['Sim','Não'].includes(part)){part=norm(part).startsWith('s')?'Sim':'Não';}
+  const o=mkEv({id,data:iso,precisao:PRECISOES.includes(cl1(e.precisao))?cl1(e.precisao):'Dia exato',nome:cl1(e.nome),local:cl1(e.local),repertorio:cl1(e.repertorio),atorPrincipal:cl1(e.atorPrincipal),pauta:clN(e.pauta),resultado:clN(e.resultado),participei:part||'Não',forma:cl1(e.forma),tags:cl1(e.tags)});
+  if(o.atorPrincipal)o.atorPrincipal=ensureActor(o.atorPrincipal);if(addTax(C.rep,o.repertorio))notes.push(`Repertório "${o.repertorio}" adicionado à taxonomia.`);if(addTax(C.forma,o.forma))notes.push(`Forma de participação "${o.forma}" adicionada à taxonomia.`);
+  db.eventos.push(o);}
+ // fontes
+ const fo=readTable(sheets.fontes||[],{id:['id fonte',0],eventoId:['id evento',1],tipo:['tipo de fonte',2],principal:['fonte principal',3],url:['url',4],data:['data da fonte',5],proprio:['registro pr',6],grau:['grau',7],conflitos:['conflitos',8],obs:['observ',9],arquivo:['link de arquivo',-1],acessado:['acessado',-1]},'id')||[];
+ const sn=v=>{v=cl1(v);return v?(norm(v).startsWith('s')?'Sim':'Não'):'Não';};
+ for(const f of fo){const o=mkFo({id:cl1(f.id),eventoId:cl1(f.eventoId),tipo:cl1(f.tipo),principal:cl1(f.principal),url:String(f.url??'').trim(),data:toISO(f.data),proprio:sn(f.proprio),grau:cl1(f.grau).toUpperCase(),conflitos:sn(f.conflitos),obs:clN(f.obs),arquivo:String(f.arquivo??'').trim(),acessado:toISO(f.acessado)});
+  if(!db.eventos.some(e=>e.id===o.eventoId)){notes.push(`Fonte ${o.id} aponta para evento inexistente (${o.eventoId}) — ignorada.`);continue;}
+  if(addTax(C.tipoF,o.tipo))notes.push(`Tipo de fonte "${o.tipo}" adicionado à taxonomia.`);if(addTax(C.grau,o.grau))notes.push(`Grau "${o.grau}" adicionado à taxonomia.`);db.fontes.push(o);}
+ // evento_atores
+ const ea=readTable(sheets.evento_atores||[],{eventoId:['id evento',0],nome:['nome do evento',1],ator:['ator',2,true],papel:['papel',3],obs:['observ',4]},'eventoId')||[];let skipped=0;
+ for(const r of ea){const eid=cl1(r.eventoId);if(!db.eventos.some(e=>e.id===eid))continue;const nome=cl1(r.ator);if(!nome){skipped++;continue;}const ator=ensureActor(nome),papel=cl1(r.papel);if(addTax(C.papel,papel))notes.push(`Papel "${papel}" adicionado à taxonomia.`);
+  if(db.ea.some(x=>x.eventoId===eid&&x.ator===ator&&x.papel===papel))continue;db.ea.push(mkEA({eventoId:eid,ator,papel,obs:clN(r.obs)}));}
+ if(skipped)notes.push(`${skipped} linha(s) de Evento_Atores sem nome de ator foram ignoradas.`);
+ let mat=0;for(const e of db.eventos){if(e.atorPrincipal&&!db.ea.some(x=>x.eventoId===e.id&&x.ator===e.atorPrincipal)){db.ea.push(mkEA({eventoId:e.id,ator:e.atorPrincipal,papel:'Protagonista',obs:''}));mat++;}}
+ if(mat)notes.push(`${mat} evento(s) tinham Ator Principal mas nenhuma linha em Evento_Atores — o ator principal foi lançado como "Protagonista".`);
+ for(const a of db.atores)if(addTax(C.tipoA,a.tipo))notes.push(`Tipo de ator "${a.tipo}" adicionado à taxonomia.`);
+ // ids ausentes
+ for(const a of db.atores)if(!a.id)a.id=nextId('AT',db.atores,'id',3);
+ return{db,notes};}
+// ---------- XLSX: escrita ----------
+const xe=s=>String(s??'').replace(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g,'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const serial=iso=>{const[y,m,d]=iso.split('-').map(Number);return Math.round((Date.UTC(y,m-1,d)-Date.UTC(1899,11,30))/86400000);};
+const T=(v,s=2)=>({v:v??'',s}),D=iso=>({d:iso||'',s:3}),Fm=(f,v,s=6)=>({f,v,s});
+function cellXML(ref,c){if(c==null)return'';const s=c.s!=null?` s="${c.s}"`:'';
+ if(c.f!=null){const isS=typeof c.v==='string';return`<c r="${ref}"${s}${isS?' t="str"':''}><f>${xe(c.f)}</f><v>${xe(c.v)}</v></c>`;}
+ if(c.d!==undefined){return c.d?`<c r="${ref}"${s}><v>${serial(c.d)}</v></c>`:`<c r="${ref}"${s}/>`;}
+ if(typeof c.v==='number')return`<c r="${ref}"${s}><v>${c.v}</v></c>`;
+ if(c.v===''||c.v==null)return`<c r="${ref}"${s}/>`;
+ return`<c r="${ref}"${s} t="inlineStr"><is><t xml:space="preserve">${xe(c.v)}</t></is></c>`;}
+function sheetXML({widths,rows,freeze,filter,dvs=[],selected}){let sd='';rows.forEach((r,i)=>{if(!r)return;sd+=`<row r="${i+1}">`+r.map((c,j)=>cellXML(colName(j)+(i+1),c)).join('')+'</row>';});
+ return`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"${selected?' tabSelected="1"':''}>${freeze?`<pane ySplit="${freeze-1}" topLeftCell="A${freeze}" activePane="bottomLeft" state="frozen"/>`:''}</sheetView></sheetViews><sheetFormatPr defaultRowHeight="15"/><cols>${widths.map((w,i)=>`<col min="${i+1}" max="${i+1}" width="${w}" customWidth="1"/>`).join('')}</cols><sheetData>${sd}</sheetData>${filter?`<autoFilter ref="${filter}"/>`:''}${dvs.length?`<dataValidations count="${dvs.length}">${dvs.map(d=>`<dataValidation type="list" errorStyle="warning" allowBlank="1" showErrorMessage="1" sqref="${d[0]}"><formula1>${xe(d[1])}</formula1></dataValidation>`).join('')}</dataValidations>`:''}</worksheet>`;}
+const STYLES=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="1"><numFmt numFmtId="164" formatCode="dd/mm/yyyy"/></numFmts><fonts count="4"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font><font><b/><sz val="14"/><color rgb="FF1F3A4D"/><name val="Calibri"/></font><font><i/><sz val="10"/><color rgb="FF666666"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF1F3A4D"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border><left style="thin"><color rgb="FFD0D7DE"/></left><right style="thin"><color rgb="FFD0D7DE"/></right><top style="thin"><color rgb="FFD0D7DE"/></top><bottom style="thin"><color rgb="FFD0D7DE"/></bottom><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="7"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf><xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment vertical="top" wrapText="1"/></xf><xf numFmtId="164" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyBorder="1" applyAlignment="1"><alignment horizontal="left" vertical="top"/></xf><xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="0" fontId="3" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="top"/></xf></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`;
+function gradeFormula(r){const L=['A','B','C','D','E'];let f='""';for(let i=4;i>=0;i--)f=`IF(COUNTIFS(Fontes!$B$5:$B$5000,A${r},Fontes!$H$5:$H$5000,"${L[i]}")>0,"${L[i]}",${f})`;return f;}
+function buildXlsx(db,meta={}){
+ const ix=buildIdx(db),H=a=>a.map(h=>T(h,1)),rowsOf=(title,sub,heads,data)=>{const r=[[T(title,4)],[T(sub,5)],null,H(heads)];data.forEach(d=>r.push(d));return r;};
+ // Taxonomia
+ const trows=[],ranges={};const cats=Object.keys(db.tax);for(const cat of cats){const s=trows.length+5;for(const x of db.tax[cat])trows.push([T(cat),T(x.v),T(x.d)]);ranges[cat]=[s,trows.length+4];}
+ const rg=(cat,sheet='Taxonomia')=>ranges[cat]&&ranges[cat][1]>=ranges[cat][0]?`Taxonomia!$B$${ranges[cat][0]}:$B$${ranges[cat][1]}`:null;
+ const dv=(sq,f)=>f?[sq,f]:null;
+ const evs=[...db.eventos].sort((a,b)=>(a.data||'9999').localeCompare(b.data||'9999')||a.id.localeCompare(b.id));
+ const evRows=evs.map((e,i)=>{const r=i+5,st=evStats(e,ix,db);return[T(e.id),D(e.data),T(e.nome),T(e.local),T(e.repertorio),T(e.atorPrincipal),T(e.pauta),T(e.resultado),T(e.participei),T(e.forma),Fm(`COUNTIF(Fontes!$B$5:$B$5000,A${r})`,st.nF),Fm(gradeFormula(r),st.grau),Fm(`COUNTIF(Evento_Atores!$A$5:$A$5000,A${r})`,st.nA),T(e.precisao),T(e.tags)];});
+ const eaS=[...db.ea].sort((a,b)=>a.eventoId.localeCompare(b.eventoId));
+ const nameOf=new Map(db.eventos.map(e=>[e.id,e.nome]));
+ const eaRows=eaS.map((x,i)=>[T(x.eventoId),Fm(`IFERROR(VLOOKUP(A${i+5},Eventos!$A$5:$C$5000,3,FALSE),"")`,nameOf.get(x.eventoId)||'',2),T(x.ator),T(x.papel),T(x.obs)]);
+ const foS=[...db.fontes].sort((a,b)=>a.id.localeCompare(b.id));
+ const foRows=foS.map(f=>[T(f.id),T(f.eventoId),T(f.tipo),T(f.principal),T(f.url),D(f.data),T(f.proprio),T(f.grau),T(f.conflitos),T(f.obs),T(f.arquivo),D(f.acessado)]);
+ const atRows=db.atores.map(a=>[T(a.id),T(a.nome),T(a.tipo),T(a.sigla),T(a.obs)]);
+ const now=new Date(),stamp=now.toLocaleDateString('pt-BR')+' '+now.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+ const lm=[[T('BASE DE EVENTOS — VAT-SP',4)],[T('Planilha-mestra para reconstrução sistemática da trajetória de mobilização do VAT-SP.',5)],null,[T('VERSÃO',4)],[T(`Exportada em ${stamp} pela ferramenta de cadastro (HTML). ${db.eventos.length} eventos · ${db.fontes.length} fontes · ${db.atores.length} atores.${meta.note?' Nota: '+meta.note:''}`,0)],null,[T('COMO USAR',4)],
+  [T('1. O cadastro é feito na ferramenta HTML: cada evento é preenchido em uma única tela (dados, atores e fontes). Esta planilha é uma "fotografia" da base nesta data.',0)],
+  [T("2. 'Nº de Fontes', 'Grau de Evidência (mín.)' e 'Nº de Atores' (aba Eventos) são fórmulas — não edite essas células.",0)],
+  [T("3. O Grau de Evidência é atribuído a cada FONTE (aba Fontes). O grau do evento é o melhor grau entre as suas fontes.",0)],
+  [T("4. Para novas categorias/opções, use a aba Taxonomia da ferramenta HTML (aqui ela serve de referência para os menus suspensos).",0)],null,[T('PRINCÍPIO METODOLÓGICO CENTRAL',4)],[T('Evento não é igual a documento. Um mesmo ato pode ter 10 fontes — isso é 1 evento com 10 registros, nunca 10 eventos.',0)]];
+ const nE=evRows.length+4,nF=foRows.length+4;
+ const sheets=[
+  ['Leia-me',sheetXML({widths:[130],rows:lm})],
+  ['Eventos',sheetXML({widths:[10,12,44,18,24,26,60,44,11,18,10,12,10,16,22],rows:rowsOf('EVENTOS — O que aconteceu','Um evento = um acontecimento real, independente de quantas fontes o documentam.',['ID Evento','Data','Nome do Evento','Local','Repertório de Ação','Ator Principal','Pauta/Resumo','Resultado','Participei?','Forma de Participação','Nº de Fontes','Grau de Evidência (mín.)','Nº de Atores','Precisão da Data','Tags'],evRows),freeze:5,filter:`A4:O${Math.max(nE,5)}`,selected:true,
+    dvs:[dv('E5:E5000',rg(C.rep)),dv('I5:I5000',rg(C.sn)),dv('J5:J5000',rg(C.forma)),dv('F5:F5000','Atores!$B$5:$B$2000')].filter(Boolean)})],
+  ['Taxonomia',sheetXML({widths:[24,44,70],rows:rowsOf('TAXONOMIA — Categorias padronizadas','Listas usadas nos menus suspensos. Edite pela ferramenta HTML.',['Categoria','Valor','Descrição'],trows),freeze:5})],
+  ['Atores',sheetXML({widths:[10,40,24,14,50],rows:rowsOf('ATORES — Catálogo padronizado','Cada organização/pessoa UMA vez.',['ID Ator','Nome do Ator','Tipo','Unidade/Sigla','Observações'],atRows),freeze:5,dvs:[dv('C5:C2000',rg(C.tipoA))].filter(Boolean)})],
+  ['Evento_Atores',sheetXML({widths:[11,44,38,20,44],rows:rowsOf('EVENTO × ATOR','1 linha por combinação Evento + Ator.',['ID Evento','Nome do Evento (automático)','Ator','Papel no Evento','Observações'],eaRows),freeze:5,filter:`A4:E${Math.max(eaRows.length+4,5)}`,
+    dvs:[dv('A5:A5000','Eventos!$A$5:$A$5000'),dv('C5:C5000','Atores!$B$5:$B$2000'),dv('D5:D5000',rg(C.papel))].filter(Boolean)})],
+  ['Fontes',sheetXML({widths:[9,11,22,44,50,12,11,9,12,44,40,12],rows:rowsOf('FONTES — Como sabemos que aconteceu','Várias linhas podem apontar para o mesmo Evento.',['ID Fonte','ID Evento','Tipo de Fonte','Fonte Principal','URL','Data da Fonte','Registro Próprio?','Grau de Evidência','Conflitos entre Fontes?','Observações','Link de Arquivo','Acessado em'],foRows),freeze:5,filter:`A4:L${Math.max(nF,5)}`,
+    dvs:[dv('B5:B5000','Eventos!$A$5:$A$5000'),dv('C5:C5000',rg(C.tipoF)),dv('G5:G5000',rg(C.sn)),dv('H5:H5000',rg(C.grau)),dv('I5:I5000',rg(C.sn))].filter(Boolean)})]];
+ const enc=new TextEncoder(),M='http://schemas.openxmlformats.org/spreadsheetml/2006/main',R=NSR,P='http://schemas.openxmlformats.org/package/2006/relationships';
+ const files=[
+  {name:'[Content_Types].xml',data:enc.encode(`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>${sheets.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join('')}</Types>`)},
+  {name:'_rels/.rels',data:enc.encode(`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="${P}"><Relationship Id="rId1" Type="${R}/officeDocument" Target="xl/workbook.xml"/></Relationships>`)},
+  {name:'xl/workbook.xml',data:enc.encode(`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="${M}" xmlns:r="${R}"><bookViews><workbookView activeTab="1"/></bookViews><sheets>${sheets.map((s,i)=>`<sheet name="${s[0]}" sheetId="${i+1}" r:id="rId${i+1}"/>`).join('')}</sheets><calcPr fullCalcOnLoad="1"/></workbook>`)},
+  {name:'xl/_rels/workbook.xml.rels',data:enc.encode(`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="${P}">${sheets.map((_,i)=>`<Relationship Id="rId${i+1}" Type="${R}/worksheet" Target="worksheets/sheet${i+1}.xml"/>`).join('')}<Relationship Id="rId${sheets.length+1}" Type="${R}/styles" Target="styles.xml"/></Relationships>`)},
+  {name:'xl/styles.xml',data:enc.encode(STYLES)},
+  ...sheets.map((s,i)=>({name:`xl/worksheets/sheet${i+1}.xml`,data:enc.encode(s[1])}))];
+ return zipStore(files);}
+// ================= persistência e versões =================
+let SNAPS=[],UI={tab:'eventos',fEv:{q:'',rep:'',ano:'',grau:'',flag:'',sort:'asc'},fFo:{q:'',tipo:'',grau:''},fAt:{q:''}},ED=null,saveErr=false;
+const lsGet=k=>{try{return localStorage.getItem(k);}catch{return null;}};
+function lsSet(k,v){try{localStorage.setItem(k,v);return true;}catch{return false;}}
+const cloud=()=>typeof CLOUD!=='undefined'&&CLOUD.mode==='cloud';
+let _t=null;function persist(){clearTimeout(_t);_t=setTimeout(()=>{_t=null;if(cloud())return cloudSave();saveErr=!lsSet(LS_DB,JSON.stringify(DB));paintStatus();},cloud()?700:150);}
+function saveSnaps(){if(cloud())return;let ok=lsSet(LS_SNAP,JSON.stringify(SNAPS));while(!ok&&SNAPS.length>2){SNAPS.splice(1,1);ok=lsSet(LS_SNAP,JSON.stringify(SNAPS));toast('Espaço do navegador quase cheio: versões intermediárias antigas foram removidas. Faça um Backup .json.');}saveErr=saveErr||!ok;}
+const lastSnap=()=>SNAPS[SNAPS.length-1];
+const isDirty=()=>!lastSnap()||stable(DB)!==stable(lastSnap().db);
+function makeSnap(note,auto=false){const d=diffDB(lastSnap()?lastSnap().db:emptyDB(),DB);const n=SNAPS.reduce((m,s)=>Math.max(m,s.n),0)+1;
+ SNAPS.push({n,ts:Date.now(),note:note||'',auto,counts:{e:DB.eventos.length,f:DB.fontes.length,a:DB.atores.length},sum:{a:d.added.length,m:d.modified.length,r:d.removed.length},db:clone(DB)});saveSnaps();if(cloud())cloudSnap(SNAPS[SNAPS.length-1]);return SNAPS[SNAPS.length-1];}
+function changeMap(){const m=new Map();if(!lastSnap())return m;const d=diffDB(lastSnap().db,DB);d.added.forEach(i=>m.set(i,'novo'));d.modified.forEach(i=>m.set(i,'alterado'));return m;}
+// ================= util UI =================
+function toast(msg,ms=3800){const d=document.createElement('div');d.textContent=msg;$('#toast').appendChild(d);setTimeout(()=>d.remove(),ms);}
+function download(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},1000);}
+const stampName=()=>{const n=new Date(),p=x=>String(x).padStart(2,'0');return`${n.getFullYear()}-${p(n.getMonth()+1)}-${p(n.getDate())}_${p(n.getHours())}${p(n.getMinutes())}`;};
+function askDialog({title,fields=[],ok='Salvar',body=''}){return new Promise(res=>{const d=$('#dlg');let done=false;
+ const inp=f=>{const id='df_'+f.name,r=f.required?' required':'';const v=esc(f.value??'');
+  if(f.type==='textarea')return`<div><label>${esc(f.label)}</label><textarea id="${id}"${r}>${v}</textarea></div>`;
+  if(f.type==='combo')return`<div><label>${esc(f.label)}</label><input id="${id}" list="${id}_l" value="${v}"${r}><datalist id="${id}_l">${(f.list||[]).map(x=>`<option value="${esc(x)}">`).join('')}</datalist></div>`;
+  if(f.type==='select')return`<div><label>${esc(f.label)}</label><select id="${id}">${f.options.map(o=>`<option${o===f.value?' selected':''}>${esc(o)}</option>`).join('')}</select></div>`;
+  return`<div><label>${esc(f.label)}</label><input id="${id}" value="${v}"${r}></div>`;};
+ d.innerHTML=`<form><h3>${esc(title)}</h3>${body}<div class="dfields">${fields.map(inp).join('')}</div><div class="dbtns"><button type="button" class="ghost" id="dcancel">Cancelar</button><button class="primary" type="submit">${esc(ok)}</button></div></form>`;
+ const fin=v=>{if(done)return;done=true;d.close();res(v);};
+ d.querySelector('form').onsubmit=e=>{e.preventDefault();const o={};for(const f of fields)o[f.name]=$('#df_'+f.name).value.trim();fin(o);};
+ $('#dcancel').onclick=()=>fin(null);d.oncancel=()=>{done=true;res(null);};d.showModal();const first=d.querySelector('input,textarea,select');if(first)first.focus();});}
+const confirmDlg=(title,msg,ok='Confirmar')=>askDialog({title,body:`<div style="white-space:pre-line">${esc(msg)}</div>`,ok}).then(r=>!!r);
+// ================= taxonomia helpers =================
+function usage(cat,v){const m={[C.rep]:()=>DB.eventos.filter(x=>x.repertorio===v),[C.forma]:()=>DB.eventos.filter(x=>x.forma===v),[C.tipoF]:()=>DB.fontes.filter(x=>x.tipo===v),[C.grau]:()=>DB.fontes.filter(x=>x.grau===v),[C.tipoA]:()=>DB.atores.filter(x=>x.tipo===v),[C.papel]:()=>DB.ea.filter(x=>x.papel===v)}[cat];return m?m().length:0;}
+function renameUse(cat,o,n){const s=(arr,k)=>arr.forEach(x=>{if(x[k]===o)x[k]=n;});({[C.rep]:()=>s(DB.eventos,'repertorio'),[C.forma]:()=>s(DB.eventos,'forma'),[C.tipoF]:()=>s(DB.fontes,'tipo'),[C.grau]:()=>s(DB.fontes,'grau'),[C.tipoA]:()=>s(DB.atores,'tipo'),[C.papel]:()=>s(DB.ea,'papel')}[cat]||(()=>{}))();}
+function selHTML(cat,val,attrs,{blank='—',disabled=false}={}){const l=DB.tax[cat]||[];let h=`<select ${attrs} data-cat="${esc(cat)}"${disabled?' disabled':''}><option value="">${blank}</option>`;let f=val==='';for(const x of l){if(x.v===val)f=true;h+=`<option value="${esc(x.v)}"${x.v===val?' selected':''}${x.d?` title="${esc(x.d)}"`:''}>${esc(x.v)}${cat===C.grau&&x.d?' — '+esc(x.d.slice(0,38)):''}</option>`;}
+ if(!f)h+=`<option value="${esc(val)}" selected>${esc(val)} (fora da lista)</option>`;if(cat!==C.sn)h+=`<option value="__new__">＋ Nova opção…</option>`;return h+'</select>';}
+// ================= verificações =================
+function eventIssues(e,ix){const o=[],fs=ix.f.get(e.id)||[],as=ix.a.get(e.id)||[];
+ if(!e.data)o.push(['erro','Sem data']);if(!fs.length)o.push(['aviso','Nenhuma fonte']);if(!as.length)o.push(['aviso','Nenhum ator vinculado']);if(!e.repertorio)o.push(['aviso','Sem repertório de ação']);
+ const seen=new Set();for(const f of fs){if(!f.url&&f.proprio!=='Sim')o.push(['aviso',`${f.id}: sem URL`]);if(!f.grau)o.push(['aviso',`${f.id}: sem grau de evidência`]);if(!f.tipo)o.push(['aviso',`${f.id}: sem tipo de fonte`]);
+  if(f.url){const u=f.url.toLowerCase().replace(/\/$/,'');if(seen.has(u))o.push(['aviso',`${f.id}: URL repetida neste evento`]);seen.add(u);}
+  if(f.data&&e.data&&f.data<e.data&&e.precisao==='Dia exato')o.push(['aviso',`${f.id}: data da fonte (${brDate(f.data)}) é anterior à do evento`]);}
+ const sa=new Set();for(const a of as){const k=norm(a.ator);if(sa.has(k))o.push(['aviso',`Ator repetido no evento: ${a.ator}`]);sa.add(k);if(!DB.atores.some(x=>x.nome===a.ator))o.push(['erro',`Ator não cadastrado: ${a.ator}`]);}
+ return o;}
+// ================= views =================
+function paintStatus(){const el=$('#status'),n=DB.eventos.length;let s=`<b>${n}</b> eventos · <b>${DB.fontes.length}</b> fontes · <b>${DB.atores.length}</b> atores — `;const ls=lastSnap();
+ if(!ls)s+='<b class="dirty">sem versão exportada</b>';else if(!isDirty())s+=`<b class="clean">✓ igual à v${ls.n}</b> (${brTs(ls.ts)})`;else{const d=diffDB(ls.db,DB),c=d.added.length+d.modified.length+d.removed.length;s+=`<b class="dirty">● alterações desde a v${ls.n}</b> (${brTs(ls.ts)})${c?`: +${d.added.length} novos, ~${d.modified.length} alterados${d.removed.length?`, −${d.removed.length} removidos`:''}`:' (atores/opções)'}`;}
+ if(cloud())s+=' · '+({ok:'☁ sincronizado',saving:'☁ salvando…',err:'<b class="dirty">⚠ '+esc(CLOUD.msg||'sem conexão')+'</b>',idle:''}[CLOUD.state]||'');else if(saveErr)s+=' · <b class="dirty">⚠ não consegui salvar no navegador — baixe um Backup .json</b>';el.innerHTML=s;}
+function paintTabs(){const ix=buildIdx();let np=0;for(const e of DB.eventos)if(eventIssues(e,ix).length)np++;
+ const T=[['eventos','Eventos',DB.eventos.length],['fontes','Fontes',DB.fontes.length],['atores','Atores',DB.atores.length],['taxonomia','Taxonomia'],['versoes','Versões',SNAPS.length],['verif','Verificações',np,np>0],['ajuda','Ajuda']];
+ $('#tabs').innerHTML=T.map(([k,l,n,w])=>`<button data-tab="${k}" class="${UI.tab===k?'on':''}">${l}${n!=null?`<span class="n${w?' w':''}">${n}</span>`:''}</button>`).join('');}
+function paintLists(){$('#dl-atores').innerHTML=DB.atores.map(a=>`<option value="${esc(a.nome)}">`).join('');const L=[...new Set(DB.eventos.map(e=>e.local).filter(Boolean))].sort();$('#dl-locais').innerHTML=L.map(l=>`<option value="${esc(l)}">`).join('');}
+function render(){paintStatus();paintTabs();paintLists();const m=$('#main');m.innerHTML=({eventos:vEventos,fontes:vFontes,atores:vAtores,taxonomia:vTax,versoes:vVersoes,verif:vVerif,ajuda:vAjuda}[UI.tab])();}
+function vEventos(){const ix=buildIdx(),f=UI.fEv,cm=changeMap();let L=DB.eventos.map(e=>({e,st:evStats(e,ix),is:eventIssues(e,ix)}));
+ const q=norm(f.q);L=L.filter(({e,st,is})=>(!q||norm([e.id,e.nome,e.pauta,e.resultado,e.local,e.atorPrincipal,e.tags].join(' ')).includes(q))&&(!f.rep||e.repertorio===f.rep)&&(!f.ano||e.data.slice(0,4)===f.ano)&&(!f.grau||(f.grau==='sem'?!st.grau:st.grau===f.grau))&&(f.flag!=='pend'||is.length)&&(f.flag!=='mud'||cm.has(e.id)));
+ L.sort((a,b)=>f.sort==='id'?a.e.id.localeCompare(b.e.id):((a.e.data||'9999').localeCompare(b.e.data||'9999')||a.e.id.localeCompare(b.e.id))*(f.sort==='desc'?-1:1));
+ const anos=[...new Set(DB.eventos.map(e=>e.data.slice(0,4)).filter(Boolean))].sort();
+ const opt=(arr,v,b)=>`<option value="">${b}</option>`+arr.map(x=>`<option${x===v?' selected':''}>${esc(x)}</option>`).join('');
+ return`<div class="bar"><button class="primary" data-act="new-ev">＋ Novo evento</button><div class="grow"><label>Buscar</label><input data-f="q" value="${esc(f.q)}" placeholder="nome, pauta, ator, local, tag…"></div>
+ <div class="f"><label>Repertório</label><select data-f="rep">${opt(vals(C.rep),f.rep,'Todos')}</select></div>
+ <div class="f" style="min-width:90px"><label>Ano</label><select data-f="ano">${opt(anos,f.ano,'Todos')}</select></div>
+ <div class="f" style="min-width:110px"><label>Grau (mín.)</label><select data-f="grau">${opt([...vals(C.grau),'sem'],f.grau,'Todos')}</select></div>
+ <div class="f"><label>Mostrar</label><select data-f="flag"><option value="">Todos</option><option value="pend"${f.flag==='pend'?' selected':''}>Com pendências</option><option value="mud"${f.flag==='mud'?' selected':''}>Novos/alterados desde a última versão</option></select></div>
+ <div class="f" style="min-width:110px"><label>Ordem</label><select data-f="sort"><option value="asc"${f.sort==='asc'?' selected':''}>Data ↑</option><option value="desc"${f.sort==='desc'?' selected':''}>Data ↓</option><option value="id"${f.sort==='id'?' selected':''}>ID</option></select></div></div>
+ ${L.length?`<table><thead><tr><th>ID</th><th>Data</th><th>Evento</th><th>Local</th><th>Repertório</th><th>Ator principal</th><th class="sm">Fontes</th><th class="sm">Grau</th><th class="sm">Atores</th><th></th></tr></thead><tbody>${L.map(({e,st,is})=>`<tr class="row" data-open="${esc(e.id)}"><td class="sm"><b>${esc(e.id)}</b>${cm.has(e.id)?`<span class="chg ${cm.get(e.id)}">${cm.get(e.id)}</span>`:''}</td><td class="sm">${brDate(e.data)}${e.precisao!=='Dia exato'?` <span class="mut small">~</span>`:''}</td><td class="nm">${esc(e.nome)}${e.tags?`<div>${e.tags.split(',').map(t=>t.trim()).filter(Boolean).map(t=>`<span class="tag">${esc(t)}</span>`).join('')}</div>`:''}</td><td>${esc(e.local)}</td><td>${esc(e.repertorio)}</td><td>${esc(e.atorPrincipal)}</td><td class="sm">${st.nF}</td><td class="sm">${st.grau?`<span class="badge g-${esc(st.grau)}">${esc(st.grau)}</span>`:'<span class="mut">—</span>'}</td><td class="sm">${st.nA}</td><td class="sm">${is.length?`<span class="flag${is.some(i=>i[0]==='erro')?' e':''}" title="${esc(is.map(i=>i[1]).join('\n'))}">⚠ ${is.length}</span>`:''}</td></tr>`).join('')}</tbody></table>`:'<div class="empty">Nenhum evento com esses filtros.</div>'}
+ <p class="mut small">${L.length} de ${DB.eventos.length} eventos. Clique em uma linha para editar; o grau do evento é o melhor grau entre suas fontes.</p>`;}
+function vFontes(){const f=UI.fFo,q=norm(f.q);const L=DB.fontes.filter(x=>(!q||norm([x.id,x.eventoId,x.principal,x.url,x.obs].join(' ')).includes(q))&&(!f.tipo||x.tipo===f.tipo)&&(!f.grau||x.grau===f.grau)).sort((a,b)=>a.id.localeCompare(b.id));
+ const opt=(arr,v,b)=>`<option value="">${b}</option>`+arr.map(x=>`<option${x===v?' selected':''}>${esc(x)}</option>`).join('');const nm=new Map(DB.eventos.map(e=>[e.id,e.nome]));
+ return`<div class="bar"><div class="grow"><label>Buscar</label><input data-ff="q" value="${esc(f.q)}"></div><div class="f"><label>Tipo</label><select data-ff="tipo">${opt(vals(C.tipoF),f.tipo,'Todos')}</select></div><div class="f" style="min-width:90px"><label>Grau</label><select data-ff="grau">${opt(vals(C.grau),f.grau,'Todos')}</select></div></div>
+ <table><thead><tr><th>ID</th><th>Evento</th><th>Tipo</th><th>Fonte</th><th>Data</th><th class="sm">Grau</th><th>Obs.</th></tr></thead><tbody>${L.map(x=>`<tr class="row" data-open="${esc(x.eventoId)}" data-src="${esc(x.id)}"><td class="sm"><b>${esc(x.id)}</b></td><td><b>${esc(x.eventoId)}</b> <span class="mut small">${esc((nm.get(x.eventoId)||'').slice(0,50))}</span></td><td>${esc(x.tipo)}</td><td class="nm">${esc(x.principal)}${x.url?`<div class="small"><a href="${esc(x.url)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">${esc(x.url.slice(0,70))}${x.url.length>70?'…':''}</a></div>`:''}</td><td class="sm">${brDate(x.data)}</td><td class="sm">${x.grau?`<span class="badge g-${esc(x.grau)}">${esc(x.grau)}</span>`:''}</td><td class="small mut">${esc((x.obs||'').slice(0,90))}</td></tr>`).join('')}</tbody></table><p class="mut small">${L.length} de ${DB.fontes.length} fontes. Fontes são criadas e editadas dentro do evento (clique na linha).</p>`;}
+function vAtores(){const q=norm(UI.fAt.q),cnt=new Map();DB.ea.forEach(a=>cnt.set(a.ator,(cnt.get(a.ator)||0)+1));
+ const L=DB.atores.filter(a=>!q||norm([a.id,a.nome,a.tipo,a.sigla,a.obs].join(' ')).includes(q));
+ return`<div class="bar"><button class="primary" data-act="new-at">＋ Novo ator</button><div class="grow"><label>Buscar</label><input data-fa="q" value="${esc(UI.fAt.q)}"></div></div>
+ <table><thead><tr><th>ID</th><th>Nome</th><th>Tipo</th><th>Sigla</th><th>Observações</th><th class="sm">Eventos</th><th></th></tr></thead><tbody>${L.map(a=>`<tr><td class="sm"><b>${esc(a.id)}</b></td><td>${esc(a.nome)}</td><td>${esc(a.tipo)}</td><td>${esc(a.sigla)}</td><td class="small">${esc(a.obs)}</td><td class="sm">${cnt.get(a.nome)||0}</td><td class="sm"><button class="sm" data-act="edit-at" data-id="${esc(a.id)}">Editar</button> <button class="sm danger" data-act="del-at" data-id="${esc(a.id)}">Excluir</button></td></tr>`).join('')}</tbody></table>`;}
+function vTax(){return`<p class="mut">Estas listas alimentam todos os menus. Renomear atualiza os registros que usam o valor; excluir só é permitido se ninguém usa. As setas mudam a ordem (no grau de evidência, a ordem define qual é o "melhor").</p><div class="tx-grid">${Object.keys(DB.tax).map(cat=>`<div class="card"><h3>${esc(cat)}</h3>${DB.tax[cat].map((x,i)=>{const u=usage(cat,x.v);return cat===C.sn?`<div class="tx-row"><input value="${esc(x.v)}" disabled><span></span><span></span><span></span></div>`:`<div class="tx-row"><input data-tv="${esc(cat)}" data-i="${i}" value="${esc(x.v)}"><input data-td="${esc(cat)}" data-i="${i}" value="${esc(x.d)}" placeholder="descrição"><span class="mut small" title="registros que usam">${u}×</span><span><button class="sm ghost" data-act="tx-up" data-cat="${esc(cat)}" data-i="${i}">↑</button><button class="sm ghost" data-act="tx-dn" data-cat="${esc(cat)}" data-i="${i}">↓</button><button class="sm ghost danger" data-act="tx-del" data-cat="${esc(cat)}" data-i="${i}">✕</button></span></div>`;}).join('')}${cat===C.sn?'':`<button class="sm" data-act="tx-add" data-cat="${esc(cat)}">＋ adicionar opção</button>`}</div>`).join('')}</div>`;}
+function vVersoes(){const ls=lastSnap(),cur=ls&&isDirty()?diffDB(ls.db,DB):null;
+ return`<div class="card"><h3>Estado atual</h3><p>${!ls?'Nenhuma versão ainda.':!isDirty()?`Igual à <b>v${ls.n}</b> (${brTs(ls.ts)}).`:`Há alterações desde a <b>v${ls.n}</b> (${brTs(ls.ts)}).`}</p>${cur&&(cur.added.length+cur.modified.length+cur.removed.length)?`<p class="small">${cur.added.length?`<b>Novos:</b> ${cur.added.join(', ')}. `:''}${cur.modified.length?`<b>Alterados:</b> ${cur.modified.join(', ')}. `:''}${cur.removed.length?`<b>Removidos:</b> ${cur.removed.join(', ')}.`:''}</p>`:''}<button class="primary" data-act="export">Exportar nova versão .xlsx</button> <button data-act="bak">Backup completo .json</button> <button data-act="restore-json">Restaurar de backup .json…</button></div>
+ <div class="card"><h3>Histórico de versões</h3>${[...SNAPS].reverse().map(s=>{const i=SNAPS.indexOf(s),d=i>0?diffDB(SNAPS[i-1].db,s.db):null;return`<div class="ver"><div><b style="font-size:16px">v${s.n}</b></div><div><div>${brTs(s.ts)}${s.auto?' <span class="mut small">(automática)</span>':''}</div>${s.note?`<div>${esc(s.note)}</div>`:''}<div class="small mut">${s.counts.e} eventos · ${s.counts.f} fontes · ${s.counts.a} atores${d?` — vs v${SNAPS[i-1].n}: +${d.added.length} novos, ~${d.modified.length} alterados, −${d.removed.length} removidos`:''}</div>${d&&(d.added.length+d.modified.length+d.removed.length)?`<details><summary class="small">ver quais eventos</summary><div class="small">${d.added.length?`<b>Novos:</b> ${d.added.map(id=>esc(id+' '+((s.db.eventos.find(e=>e.id===id)||{}).nome||'').slice(0,60))).join('; ')}<br>`:''}${d.modified.length?`<b>Alterados:</b> ${d.modified.join(', ')}<br>`:''}${d.removed.length?`<b>Removidos:</b> ${d.removed.join(', ')}`:''}</div></details>`:''}</div><div style="white-space:nowrap"><button class="sm" data-act="snap-dl" data-n="${s.n}">Baixar .xlsx</button> <button class="sm" data-act="snap-restore" data-n="${s.n}">Restaurar</button></div></div>`;}).join('')||'<div class="empty">Sem versões.</div>'}</div>`;}
+function vVerif(){const ix=buildIdx(),L=[];for(const e of DB.eventos)for(const[s,m]of eventIssues(e,ix))L.push({s,id:e.id,m,n:e.nome});
+ const evIds=new Set(DB.eventos.map(e=>e.id));for(const f of DB.fontes)if(!evIds.has(f.eventoId))L.push({s:'erro',id:'',m:`Fonte ${f.id} aponta para evento inexistente (${f.eventoId})`,n:''});
+ L.sort((a,b)=>(a.s===b.s?0:a.s==='erro'?-1:1)||a.id.localeCompare(b.id));
+ return`<h2 class="pg">Verificações</h2><p class="mut">Problemas que costumam passar despercebidos. Clique para abrir o evento.</p>${L.length?`<div class="card">${L.map(x=>`<div class="issue" ${x.id?`data-open="${esc(x.id)}"`:''}><span class="sev ${x.s}">${x.s}</span><b style="min-width:56px">${esc(x.id)}</b><span>${esc(x.m)} <span class="mut small">${esc((x.n||'').slice(0,60))}</span></span></div>`).join('')}</div>`:'<div class="empty">✓ Nada a corrigir.</div>'}`;}
+function vAjuda(){return`<div class="card"><h3>Fluxo de trabalho</h3><ol><li><b>Novo evento</b>: preenche tudo numa tela só — dados, atores (marque ★ o principal) e fontes. Os números e o grau do evento são calculados.</li><li><b>Ator novo?</b> Digite o nome no campo de ator: se não existir, a ferramenta abre o cadastro na hora. Também dá para gerenciar na aba Atores.</li><li><b>Opção nova</b> (repertório, tipo de fonte, papel…): escolha "＋ Nova opção…" no próprio menu, ou edite na aba Taxonomia.</li><li><b>Exportar versão .xlsx</b> gera a planilha e guarda uma cópia no histórico (aba Versões). Depois você segue inserindo; na próxima exportação, a versão nova mostra o que mudou.</li><li><b>Importar .xlsx</b> substitui a base atual (a atual é guardada como versão automática antes). Serve para voltar a partir de uma planilha editada fora daqui.</li></ol></div>${cloud()?'<div class="card"><h3>Onde ficam os dados</h3><p>Salvos automaticamente na sua conta (Firebase), sincronizados entre seus aparelhos. Só a sua conta Google autorizada consegue ler. Mesmo assim, faça um <b>Backup .json</b> de vez em quando.</p></div>':''}<div class="card" ${cloud()?'hidden':''}><h3>Onde ficam os dados — leia</h3><p>Tudo é salvo automaticamente <b>neste navegador</b>, para este arquivo HTML. Se limpar os dados do navegador, trocar de navegador/computador ou mover o arquivo de pasta, a base pode "sumir". Por isso: exporte versões com frequência e faça <b>Backup .json</b> de vez em quando (ele inclui todas as versões). Para recuperar, use "Restaurar de backup .json" na aba Versões.</p></div>`;}
+// ================= nuvem (Firebase: login Google + Firestore) =================
+const CLOUD={mode:'local',user:null,rev:0,state:'idle',msg:''};
+const CLOUD_ON=!!window.__MockCloud||(typeof FIREBASE_CONFIG!=='undefined'&&FIREBASE_CONFIG&&FIREBASE_CONFIG.apiKey&&!/^COLE/.test(FIREBASE_CONFIG.apiKey));
+const FB_BASE='https://www.gstatic.com/firebasejs/10.14.1/';
+const RealCloud=(()=>{let fb=null,user=null;
+ const ref=(...p)=>fb.F.doc(fb.fs,'usuarios',user.uid,...p);
+ return{
+  async init(onUser){const[app,auth,fs]=await Promise.all([import(FB_BASE+'firebase-app.js'),import(FB_BASE+'firebase-auth.js'),import(FB_BASE+'firebase-firestore.js')]);const a=app.initializeApp(FIREBASE_CONFIG);fb={auth:auth.getAuth(a),fs:fs.getFirestore(a),A:auth,F:fs};auth.onAuthStateChanged(fb.auth,u=>{user=u;onUser(u);});},
+  signIn(email,pw){return fb.A.signInWithEmailAndPassword(fb.auth,email,pw);},
+  resetPassword(email){return fb.A.sendPasswordResetEmail(fb.auth,email);},
+  signOut(){return fb.A.signOut(fb.auth);},
+  async loadMain(){const s=await fb.F.getDoc(ref('base','principal'));if(!s.exists())return null;const d=s.data();return{db:JSON.parse(d.db),rev:d.rev||0};},
+  async remoteRev(){const s=await fb.F.getDoc(ref('base','principal'));return s.exists()?(s.data().rev||0):0;},
+  async saveMain(db,expected){const r=ref('base','principal');return fb.F.runTransaction(fb.fs,async tx=>{const s=await tx.get(r),cur=s.exists()?(s.data().rev||0):0;if(cur!==expected)throw Object.assign(new Error('conflito'),{conflict:true});tx.set(r,{db:JSON.stringify(db),rev:cur+1,updatedAt:fb.F.serverTimestamp()});return cur+1;});},
+  async loadSnaps(){const q=await fb.F.getDocs(fb.F.collection(fb.fs,'usuarios',user.uid,'versoes'));return q.docs.map(d=>{const x=d.data();return{...x,db:JSON.parse(x.db)};}).sort((a,b)=>a.n-b.n);},
+  saveSnap(s){return fb.F.setDoc(ref('versoes','v'+s.n),{...s,db:JSON.stringify(s.db)});},
+  async replaceSnaps(list){const keep=new Set(list.map(s=>'v'+s.n)),q=await fb.F.getDocs(fb.F.collection(fb.fs,'usuarios',user.uid,'versoes'));for(const d of q.docs)if(!keep.has(d.id))await fb.F.deleteDoc(d.ref);for(const s of list)await this.saveSnap(s);}};})();
+const Cloud=window.__MockCloud||RealCloud;
+function setCloud(state,msg=''){CLOUD.state=state;CLOUD.msg=msg;paintStatus();}
+function showLogin(msg,{out=false,btn=true}={}){$('#loginMsg').textContent=msg;$('#loginForm').hidden=!btn;$('#bOut2').hidden=!out;$('#login').hidden=false;}
+const normDB=d=>{for(const k of Object.values(C))if(!d.tax[k])d.tax[k]=clone(DEFAULT_TAX[k]);return d;};
+let _saving=false,_again=false,_retry=null;
+async function cloudSave(){if(_saving){_again=true;return;}_saving=true;setCloud('saving');
+ try{CLOUD.rev=await Cloud.saveMain(DB,CLOUD.rev);setCloud('ok');}
+ catch(e){if(e.conflict){setCloud('err','base alterada em outro aparelho');await resolveConflict();}
+  else if(/permission/i.test((e.code||'')+e.message))setCloud('err','sem permissão para salvar');
+  else{setCloud('err','sem conexão — tentando de novo');clearTimeout(_retry);_retry=setTimeout(persist,10000);}}
+ finally{_saving=false;if(_again){_again=false;persist();}}}
+async function cloudReload(){const m=await Cloud.loadMain();SNAPS=await Cloud.loadSnaps();if(m){DB=normDB(m.db);CLOUD.rev=m.rev;}render();setCloud('ok');}
+async function resolveConflict(){const r=await askDialog({title:'Base alterada em outro lugar',body:'<p>A base na nuvem foi alterada por outro aparelho ou aba depois que você a abriu.</p>',fields:[{name:'o',label:'O que fazer?',type:'select',options:['Carregar a versão da nuvem (descarta o que não foi salvo aqui)','Sobrescrever a nuvem com o que está aqui']}],ok:'Continuar'});
+ if(!r)return;if(r.o.startsWith('Carregar')){await cloudReload();toast('Base da nuvem carregada.');}else{const m=await Cloud.loadMain();CLOUD.rev=m?m.rev:0;persist();}}
+function cloudSnap(s){Cloud.saveSnap(s).catch(()=>setCloud('err','falha ao salvar a versão'));}
+function cloudReplaceSnaps(){Cloud.replaceSnaps(SNAPS).catch(()=>setCloud('err','falha ao salvar versões'));}
+async function onUser(u){
+ if(!u){CLOUD.user=null;$('#who').textContent='';$('#bOut').hidden=true;DB=emptyDB();SNAPS=[];showLogin('Acesso restrito. Entre com seu e-mail e senha.');return;}
+ CLOUD.user=u;showLogin('Carregando sua base…',{btn:false});
+ try{const m=await Cloud.loadMain();SNAPS=await Cloud.loadSnaps();DB=m?normDB(m.db):emptyDB();CLOUD.rev=m?m.rev:0;
+  $('#who').textContent=u.email||'';$('#bOut').hidden=false;$('#login').hidden=true;render();setCloud('ok');
+  if(!m)askDialog({title:'Base vazia',body:'<p>Sua base na nuvem ainda está vazia. Clique em <b>Importar .xlsx</b> para trazer a sua planilha (ou use "Restaurar de backup .json" na aba Versões).</p>',ok:'Ok'});}
+ catch(e){const denied=/permission/i.test((e.code||'')+e.message);showLogin(denied?`A conta ${u.email||''} não tem acesso a esta base.`:'Não consegui carregar a base: '+e.message,{out:true,btn:false});}}
+async function bootApp(){
+ if(!CLOUD_ON){initLocal();return;}
+ CLOUD.mode='cloud';DB=emptyDB();showLogin('Carregando…',{btn:false});
+ const AUTHERR={'auth/invalid-credential':'E-mail ou senha incorretos.','auth/wrong-password':'E-mail ou senha incorretos.','auth/user-not-found':'E-mail ou senha incorretos.','auth/invalid-email':'E-mail inválido.','auth/too-many-requests':'Muitas tentativas. Aguarde alguns minutos e tente de novo.','auth/network-request-failed':'Sem conexão com a internet.'};
+ const errTxt=e=>AUTHERR[e.code]||('Não foi possível entrar: '+(e.code||e.message));
+ $('#loginForm').onsubmit=async ev=>{ev.preventDefault();$('#loginMsg').textContent='Entrando…';try{await Cloud.signIn($('#lgEmail').value.trim(),$('#lgPass').value);$('#lgPass').value='';}catch(e){$('#loginMsg').textContent=errTxt(e);}};
+ $('#lgReset').onclick=async ev=>{ev.preventDefault();const m=$('#lgEmail').value.trim();if(!m){$('#loginMsg').textContent='Digite seu e-mail no campo acima e clique de novo.';return;}try{await Cloud.resetPassword(m);}catch(e){}$('#loginMsg').textContent='Se esse e-mail tiver cadastro, enviamos um link para redefinir a senha.';};
+ $('#bOut').onclick=$('#bOut2').onclick=()=>Cloud.signOut();
+ try{await Cloud.init(onUser);$('#loginForm').hidden=false;if(!CLOUD.user)showLogin('Acesso restrito. Entre com seu e-mail e senha.');}
+ catch(e){showLogin('Não consegui carregar o Firebase ('+e.message+'). Verifique a conexão e a configuração.',{btn:false});}
+ document.addEventListener('visibilitychange',async()=>{if(document.hidden||!CLOUD.user||ED||_saving||_t)return;try{const r=await Cloud.remoteRev();if(r>CLOUD.rev){await cloudReload();toast('Base atualizada com mudanças de outro aparelho.');}}catch{}});}
+// ================= editor de evento =================
+const PEND=new Map();
+function addTaxIfNew(cat,v){v=cl1(v);if(!v)return;if(!DB.tax[cat])DB.tax[cat]=[];if(!DB.tax[cat].some(x=>x.v===v))DB.tax[cat].push({v,d:''});}
+async function registerActor(name){name=cl1(name);if(!name)return'';const ex=DB.atores.find(a=>norm(a.nome)===norm(name));if(ex)return ex.nome;if(PEND.has(name))return PEND.get(name);
+ const p=(async()=>{const r=await askDialog({title:'Novo ator',body:'<p class="mut small">Este nome ainda não está no catálogo. Cadastre para usá-lo no evento.</p>',fields:[{name:'nome',label:'Nome do ator',value:name,required:true},{name:'tipo',label:'Tipo (escolha ou digite um novo)',type:'combo',list:vals(C.tipoA)},{name:'sigla',label:'Unidade/Sigla'},{name:'obs',label:'Observações',type:'textarea'}],ok:'Cadastrar'});PEND.delete(name);if(!r)return'';
+  const dup=DB.atores.find(a=>norm(a.nome)===norm(r.nome));if(dup)return dup.nome;addTaxIfNew(C.tipoA,r.tipo);const a=mkAt({id:nextId('AT',DB.atores,'id',3),nome:cl1(r.nome),tipo:cl1(r.tipo),sigla:cl1(r.sigla),obs:r.obs});DB.atores.push(a);persist();paintLists();paintStatus();return a.nome;})();
+ PEND.set(name,p);return p;}
+function newSrc(){const used=[...DB.fontes,...(ED?ED.srcs:[])];return mkFo({id:nextId('F',used,'id',4),eventoId:ED?ED.ev.id:''});}
+function openEditor(id,srcId){let ev,rows,srcs;
+ if(!id){const prev=ED&&ED.carry||{};ev=mkEv({id:nextId('EV',DB.eventos,'id',3),data:prev.data||'',local:prev.local||'',participei:'Não',forma:'Não participei'});rows=[{ator:'',papel:'Protagonista',obs:'',principal:true}];srcs=[];ED={isNew:true,ev,rows,srcs,dirty:false};srcs.push(newSrc());}
+ else{const e=DB.eventos.find(x=>x.id===id);if(!e)return;ev=clone(e);rows=DB.ea.filter(x=>x.eventoId===id).map(x=>({ator:x.ator,papel:x.papel,obs:x.obs,principal:false}));const p=rows.find(r=>r.ator===ev.atorPrincipal);if(p)p.principal=true;else if(rows[0])rows[0].principal=true;srcs=DB.fontes.filter(f=>f.eventoId===id).map(f=>({...f}));ED={isNew:false,ev,rows,srcs,dirty:false,focus:srcId};}
+ renderDrawer();$('#drawer-bg').hidden=false;$('#drawer').hidden=false;
+ if(ED.focus){const el=$(`[data-srcid="${ED.focus}"]`);if(el){el.classList.add('hl');el.scrollIntoView({block:'center'});}}}
+function renderDrawer(){const dr=$('#drawer'),old=dr.querySelector('.dr-body'),sc=old?old.scrollTop:0,{ev,rows,srcs}=ED;
+ const tagCount=new Map();DB.eventos.forEach(e=>(e.tags||'').split(',').map(t=>t.trim()).filter(Boolean).forEach(t=>tagCount.set(t,(tagCount.get(t)||0)+1)));const topTags=[...tagCount.entries()].sort((a,b)=>b[1]-a[1]).slice(0,14).map(x=>x[0]);
+ const inp=(s,i,k,v,extra='')=>`data-s="${s}" data-i="${i}" data-k="${k}" value="${esc(v)}" ${extra}`;
+ dr.innerHTML=`<div class="dr-head"><div class="t">${ED.isNew?'Novo evento':'Evento'} <span class="mut">${esc(ev.id)}</span></div>${ED.isNew?'':'<button class="danger" data-act="del-ev">Excluir</button>'}<button data-act="close">Fechar</button><button data-act="save-new">Salvar e novo</button><button class="primary" data-act="save">Salvar (Ctrl+S)</button></div>
+ <div class="dr-body"><section><h3>Evento</h3><div class="grid">
+ <div class="c2"><label>ID</label><input value="${esc(ev.id)}" disabled></div>
+ <div class="c3"><label>Data *</label><input type="date" ${inp('ev',0,'data',ev.data)}></div>
+ <div class="c3"><label>Precisão da data</label><select data-s="ev" data-i="0" data-k="precisao">${PRECISOES.map(p=>`<option${p===ev.precisao?' selected':''}>${p}</option>`).join('')}</select></div>
+ <div class="c4"><label>Repertório de ação</label>${selHTML(C.rep,ev.repertorio,'data-s="ev" data-i="0" data-k="repertorio"')}</div>
+ <div class="c12"><label>Nome do evento *</label><input ${inp('ev',0,'nome',ev.nome)}></div>
+ <div class="c6"><label>Local</label><input list="dl-locais" ${inp('ev',0,'local',ev.local)} placeholder="Ex.: Online / SP, Brasília, São Paulo / SP"></div>
+ <div class="c6"><label>Tags (separe por vírgula)</label><input ${inp('ev',0,'tags',ev.tags)} id="tagsIn"><div class="chips">${topTags.map(t=>`<button type="button" class="sm" data-act="addtag" data-tag="${esc(t)}">${esc(t)}</button>`).join('')}</div></div>
+ <div class="c6"><label>Pauta / Resumo</label><textarea data-s="ev" data-i="0" data-k="pauta">${esc(ev.pauta)}</textarea></div>
+ <div class="c6"><label>Resultado</label><textarea data-s="ev" data-i="0" data-k="resultado">${esc(ev.resultado)}</textarea></div>
+ <div class="c3"><label>Participei?</label>${selHTML(C.sn,ev.participei,'data-s="ev" data-i="0" data-k="participei"',{blank:'—'})}</div>
+ <div class="c5"><label>Forma de participação</label>${selHTML(C.forma,ev.forma,'data-s="ev" data-i="0" data-k="forma"',{disabled:ev.participei==='Não'})}</div></div></section>
+ <section><h3>Atores <button class="sm" data-act="add-row">＋ ator</button></h3><div class="arow h"><span>★ principal</span><span>Ator</span><span>Papel</span><span>Observação</span><span></span></div>
+ ${rows.map((r,i)=>`<div class="arow"><label style="margin:0;text-align:center"><input type="radio" name="princ" style="width:auto" data-act="principal" data-i="${i}"${r.principal?' checked':''}></label><input list="dl-atores" ${inp('row',i,'ator',r.ator)} placeholder="digite para buscar ou cadastrar"><span>${selHTML(C.papel,r.papel,`data-s="row" data-i="${i}" data-k="papel"`)}</span><input ${inp('row',i,'obs',r.obs)}><button class="sm ghost danger" data-act="del-row" data-i="${i}">✕</button></div>`).join('')||'<div class="mut small">Nenhum ator.</div>'}</section>
+ <section><h3>Fontes <button class="sm" data-act="add-src">＋ fonte</button> <span class="mut small" style="font-weight:400">grau de evidência é da fonte; o do evento é o melhor entre elas</span></h3>
+ ${srcs.map((s,i)=>`<div class="src" data-srcid="${esc(s.id)}"><div class="sh"><span>${esc(s.id)}</span><span style="flex:1"></span><button class="sm ghost danger" data-act="del-src" data-i="${i}">remover</button></div><div class="grid">
+ <div class="c3"><label>Tipo de fonte</label>${selHTML(C.tipoF,s.tipo,`data-s="src" data-i="${i}" data-k="tipo"`)}</div>
+ <div class="c9" style="grid-column:span 9"><label>Fonte principal (descrição curta)</label><input ${inp('src',i,'principal',s.principal)}></div>
+ <div class="c8"><label>URL</label><input ${inp('src',i,'url',s.url)} placeholder="https://…">${s._hint?`<div class="hint${s._w?' w':''}">${esc(s._hint)}</div>`:''}</div>
+ <div class="c4"><label>Data da fonte</label><input type="date" ${inp('src',i,'data',s.data)}></div>
+ <div class="c3"><label>Grau de evidência</label>${selHTML(C.grau,s.grau,`data-s="src" data-i="${i}" data-k="grau"`)}</div>
+ <div class="c3"><label>Registro próprio?</label>${selHTML(C.sn,s.proprio,`data-s="src" data-i="${i}" data-k="proprio"`)}</div>
+ <div class="c3"><label>Conflito entre fontes?</label>${selHTML(C.sn,s.conflitos,`data-s="src" data-i="${i}" data-k="conflitos"`)}</div>
+ <div class="c12"><label>Observações</label><textarea data-s="src" data-i="${i}" data-k="obs" style="min-height:44px">${esc(s.obs)}</textarea></div>
+ <div class="c8"><label>Link de arquivo (archive.org etc.)</label><input ${inp('src',i,'arquivo',s.arquivo)}></div>
+ <div class="c4"><label>Acessado em</label><input type="date" ${inp('src',i,'acessado',s.acessado)}></div></div></div>`).join('')||'<div class="mut small">Nenhuma fonte.</div>'}</section></div>`;
+ dr.querySelector('.dr-body').scrollTop=sc;}
+function closeDrawer(){$('#drawer').hidden=true;$('#drawer-bg').hidden=true;ED=null;}
+async function tryClose(){if(ED&&ED.dirty&&!await confirmDlg('Descartar alterações?','Há alterações neste evento que ainda não foram salvas.','Descartar'))return;closeDrawer();}
+async function saveEditor(andNew){const{ev,rows,srcs}=ED;
+ if(!ev.nome.trim())return toast('Preencha o nome do evento.');if(!ev.data)return toast('Preencha a data do evento.');
+ const keep=rows.filter(r=>r.ator.trim());for(const r of keep){const n=await registerActor(r.ator);if(!n)return toast(`Cadastre o ator "${r.ator}" ou remova a linha.`);r.ator=n;}
+ const seen=new Set();for(const r of keep){const k=r.ator+'|'+r.papel;if(seen.has(k))return toast(`Ator repetido com o mesmo papel: ${r.ator}`);seen.add(k);}
+ const pr=keep.find(r=>r.principal)||keep[0];
+ const tagsN=[...new Set((ev.tags||'').split(',').map(t=>t.trim()).filter(Boolean))].join(', ');
+ const e=mkEv({...ev,nome:cl1(ev.nome),local:cl1(ev.local),tags:tagsN,pauta:ev.pauta.trim(),resultado:ev.resultado.trim(),atorPrincipal:pr?pr.ator:''});
+ const fs=srcs.filter(s=>s.url.trim()||s.principal.trim()||s.obs.trim()||s.tipo||s.grau).map(s=>mkFo({...s,url:s.url.trim(),eventoId:ev.id,principal:cl1(s.principal),obs:s.obs.trim()}));
+ const i=DB.eventos.findIndex(x=>x.id===ev.id);if(i>=0)DB.eventos[i]=e;else DB.eventos.push(e);
+ DB.fontes=DB.fontes.filter(f=>f.eventoId!==ev.id).concat(fs);DB.ea=DB.ea.filter(a=>a.eventoId!==ev.id).concat(keep.map(r=>mkEA({eventoId:ev.id,ator:r.ator,papel:r.papel,obs:r.obs})));
+ persist();const carry={data:e.data,local:e.local};closeDrawer();render();toast(`Evento ${e.id} salvo.`);if(andNew){ED={carry};openEditor(null);}}
+function onDrawerField(t,isChange){const s=t.dataset.s,i=+t.dataset.i,k=t.dataset.k;const o=s==='ev'?ED.ev:s==='row'?ED.rows[i]:ED.srcs[i];if(!o)return;
+ if(isChange&&t.value==='__new__'){addOption(t.dataset.cat).then(v=>{if(v)o[k]=v;renderDrawer();});return;}
+ o[k]=t.value;ED.dirty=true;if(!isChange)return;
+ if(s==='ev'&&k==='participei'){if(o.participei==='Não')o.forma='Não participei';else if(o.forma==='Não participei')o.forma='';renderDrawer();}
+ if(s==='row'&&k==='ator'){const v=t.value.trim();if(v){const ex=DB.atores.find(a=>norm(a.nome)===norm(v));if(ex){o.ator=ex.nome;t.value=ex.nome;}else registerActor(v).then(n=>{o.ator=n;renderDrawer();if(!n)toast('Ator não cadastrado — o campo foi limpo.');});}}
+ if(s==='src'&&k==='url'){o.url=t.value.trim();const u=o.url.toLowerCase().replace(/\/$/,'');o._hint='';o._w=false;if(u){const hit=DB.fontes.filter(f=>f.eventoId!==ED.ev.id&&f.url.toLowerCase().replace(/\/$/,'')===u);if(hit.length){const h=hit[0];if(!o.tipo)o.tipo=h.tipo;if(!o.principal)o.principal=h.principal;if(!o.data)o.data=h.data;o._hint=`Já usada em ${[...new Set(hit.map(x=>x.eventoId))].join(', ')} — tipo, descrição e data preenchidos.`;}if(ED.srcs.some((x,j)=>j!==i&&x.url.trim().toLowerCase().replace(/\/$/,'')===u)){o._hint='Atenção: esta URL já está em outra fonte deste evento.';o._w=true;}}renderDrawer();}}
+async function addOption(cat){const r=await askDialog({title:`Nova opção — ${cat}`,fields:[{name:'v',label:'Valor',required:true},{name:'d',label:'Descrição (opcional)'}],ok:'Adicionar'});if(!r)return'';const v=cl1(r.v);if(!v)return'';const ex=(DB.tax[cat]||[]).find(x=>norm(x.v)===norm(v));if(ex)return ex.v;DB.tax[cat].push({v,d:r.d});persist();return v;}
+// ================= ações =================
+async function editActor(id){const a=id?DB.atores.find(x=>x.id===id):null;
+ const r=await askDialog({title:a?`Editar ator ${a.id}`:'Novo ator',fields:[{name:'nome',label:'Nome',value:a?a.nome:'',required:true},{name:'tipo',label:'Tipo (escolha ou digite um novo)',type:'combo',list:vals(C.tipoA),value:a?a.tipo:''},{name:'sigla',label:'Unidade/Sigla',value:a?a.sigla:''},{name:'obs',label:'Observações',type:'textarea',value:a?a.obs:''}]});if(!r)return;
+ const nome=cl1(r.nome),dup=DB.atores.find(x=>norm(x.nome)===norm(nome)&&x!==a);addTaxIfNew(C.tipoA,r.tipo);
+ if(!a){if(dup)return toast(`Já existe um ator com esse nome (${dup.id}).`);DB.atores.push(mkAt({id:nextId('AT',DB.atores,'id',3),nome,tipo:cl1(r.tipo),sigla:cl1(r.sigla),obs:r.obs}));}
+ else{if(dup){if(!await confirmDlg('Mesclar atores?',`Já existe "${dup.nome}" (${dup.id}). Mesclar vai trocar "${a.nome}" por "${dup.nome}" em todos os eventos e remover ${a.id}.`,'Mesclar'))return;ren(a.nome,dup.nome);DB.atores=DB.atores.filter(x=>x!==a);}
+  else{if(nome!==a.nome)ren(a.nome,nome);Object.assign(a,{nome,tipo:cl1(r.tipo),sigla:cl1(r.sigla),obs:r.obs});}}
+ persist();render();}
+function ren(o,n){DB.eventos.forEach(e=>{if(e.atorPrincipal===o)e.atorPrincipal=n;});DB.ea.forEach(x=>{if(x.ator===o)x.ator=n;});const seen=new Set();DB.ea=DB.ea.filter(x=>{const k=x.eventoId+'|'+x.ator+'|'+x.papel;if(seen.has(k))return false;seen.add(k);return true;});}
+async function doExport(){const dirty=isDirty()||!lastSnap();const r=await askDialog({title:'Exportar versão .xlsx',body:dirty?'<p class="mut small">Será gerado o .xlsx e guardada esta versão no histórico.</p>':'<p class="mut small">Não há mudanças desde a última versão: o arquivo será gerado de novo, sem criar versão nova.</p>',fields:dirty?[{name:'note',label:'Nota desta versão (opcional)',type:'textarea'}]:[],ok:'Exportar'});if(!r)return;
+ const s=dirty?makeSnap(r.note||''):lastSnap();download(buildXlsx(DB,{note:s.note}),`Base_Eventos_VAT-SP_${stampName()}.xlsx`);render();toast(dirty?`Versão v${s.n} guardada e exportada.`:'Arquivo gerado (sem mudanças desde a última versão).');}
+function doBackup(){download(new Blob([JSON.stringify({app:'vatbase',v:1,exportedAt:Date.now(),db:DB,snaps:SNAPS})],{type:'application/json'}),`Backup_Base_Eventos_VAT-SP_${stampName()}.json`);toast('Backup baixado (inclui todas as versões).');}
+async function handleFile(file){if(!file)return;try{
+ if(/\.json$/i.test(file.name)){const j=JSON.parse(await file.text());if(j.app!=='vatbase'||!j.db)throw new Error('Este JSON não é um backup desta ferramenta.');if(!await confirmDlg('Restaurar backup?',`Substitui a base atual (${DB.eventos.length} eventos) pelo backup (${j.db.eventos.length} eventos, ${(j.snaps||[]).length} versões).`,'Restaurar'))return;DB=j.db;SNAPS=j.snaps||[];persist();saveSnaps();if(cloud())cloudReplaceSnaps();render();toast('Backup restaurado.');return;}
+ const{db,notes}=await importXlsx(await file.arrayBuffer());
+ if(DB.eventos.length&&!await confirmDlg('Importar planilha?',`A base atual (${DB.eventos.length} eventos) será substituída pela planilha (${db.eventos.length} eventos, ${db.fontes.length} fontes, ${db.atores.length} atores).\nSe houver alterações não exportadas, elas ficam guardadas como versão automática.`,'Importar'))return;
+ if(DB.eventos.length&&isDirty())makeSnap('Antes de importar '+file.name,true);DB=db;persist();makeSnap('Importado de '+file.name);render();
+ if(notes.length)await askDialog({title:'Importação concluída',body:`<p>${db.eventos.length} eventos, ${db.fontes.length} fontes e ${db.atores.length} atores. Avisos:</p><ul class="small" style="max-height:260px;overflow:auto">${notes.map(n=>`<li>${esc(n)}</li>`).join('')}</ul>`,ok:'Ok'});else toast('Planilha importada.');
+ }catch(err){toast('Erro ao importar: '+err.message,6000);}}
+// ================= eventos globais =================
+document.addEventListener('click',async e=>{const t=e.target;
+ const tab=t.closest('[data-tab]');if(tab){UI.tab=tab.dataset.tab;render();return;}
+ const act=t.closest('[data-act]');
+ if(act&&!(act.tagName==='INPUT'&&act.type==='radio'&&false)){const a=act.dataset.act,i=+act.dataset.i;
+  if(a==='principal'){ED.rows.forEach(r=>r.principal=false);ED.rows[i].principal=true;ED.dirty=true;return;}
+  if(a==='new-ev')return openEditor(null);if(a==='save')return saveEditor(false);if(a==='save-new')return saveEditor(true);if(a==='close')return tryClose();
+  if(a==='del-ev'){const id=ED.ev.id;if(await confirmDlg('Excluir evento?',`${id} — ${ED.ev.nome}\nSerão removidas também as fontes e os vínculos de atores deste evento.`,'Excluir')){DB.eventos=DB.eventos.filter(x=>x.id!==id);DB.fontes=DB.fontes.filter(x=>x.eventoId!==id);DB.ea=DB.ea.filter(x=>x.eventoId!==id);persist();closeDrawer();render();toast(`${id} excluído.`);}return;}
+  if(a==='add-row'){ED.rows.push({ator:'',papel:ED.rows.length?'Apoiador':'Protagonista',obs:'',principal:!ED.rows.length});ED.dirty=true;renderDrawer();return;}
+  if(a==='del-row'){const was=ED.rows[i].principal;ED.rows.splice(i,1);if(was&&ED.rows[0])ED.rows[0].principal=true;ED.dirty=true;renderDrawer();return;}
+  if(a==='add-src'){ED.srcs.push(newSrc());ED.dirty=true;renderDrawer();return;}
+  if(a==='del-src'){ED.srcs.splice(i,1);ED.dirty=true;renderDrawer();return;}
+  if(a==='addtag'){const cur=(ED.ev.tags||'').split(',').map(x=>x.trim()).filter(Boolean);if(!cur.includes(act.dataset.tag))cur.push(act.dataset.tag);ED.ev.tags=cur.join(', ');ED.dirty=true;renderDrawer();return;}
+  if(a==='new-at')return editActor(null);if(a==='edit-at')return editActor(act.dataset.id);
+  if(a==='del-at'){const at=DB.atores.find(x=>x.id===act.dataset.id),n=DB.ea.filter(x=>x.ator===at.nome).length;if(n)return toast(`"${at.nome}" está em ${n} vínculo(s) de eventos — não dá para excluir.`);if(await confirmDlg('Excluir ator?',at.nome,'Excluir')){DB.atores=DB.atores.filter(x=>x!==at);persist();render();}return;}
+  if(a==='tx-add'){const v=await addOption(act.dataset.cat);if(v)render();return;}
+  if(a==='tx-up'||a==='tx-dn'){const L=DB.tax[act.dataset.cat],j=a==='tx-up'?i-1:i+1;if(j<0||j>=L.length)return;[L[i],L[j]]=[L[j],L[i]];persist();render();return;}
+  if(a==='tx-del'){const cat=act.dataset.cat,x=DB.tax[cat][i],u=usage(cat,x.v);if(u)return toast(`"${x.v}" é usado em ${u} registro(s) — troque-os antes de excluir.`);DB.tax[cat].splice(i,1);persist();render();return;}
+  if(a==='export')return doExport();if(a==='bak')return doBackup();if(a==='restore-json'){$('#fileIn').click();return;}
+  if(a==='snap-dl'){const s=SNAPS.find(x=>x.n===+act.dataset.n);download(buildXlsx(s.db,{note:s.note}),`Base_Eventos_VAT-SP_v${s.n}_${new Date(s.ts).toISOString().slice(0,10)}.xlsx`);return;}
+  if(a==='snap-restore'){const s=SNAPS.find(x=>x.n===+act.dataset.n);if(!await confirmDlg(`Restaurar v${s.n}?`,`A base atual será substituída pela v${s.n} (${brTs(s.ts)}). Alterações não exportadas ficam guardadas como versão automática.`,'Restaurar'))return;if(isDirty())makeSnap(`Rascunho antes de restaurar v${s.n}`,true);DB=clone(s.db);persist();render();toast(`v${s.n} restaurada.`);return;}}
+ const op=t.closest('[data-open]');if(op&&!t.closest('a'))return openEditor(op.dataset.open,op.dataset.src);
+ if(t.id==='drawer-bg')return tryClose();});
+function keepFocus(sel,fn){const a=document.activeElement,pos=a&&a.selectionStart;fn();const n=$(sel);if(n){n.focus();try{n.setSelectionRange(pos,pos);}catch{}}}
+document.addEventListener('input',e=>{const t=e.target;
+ if(t.dataset.k&&ED)return onDrawerField(t,false);
+ if(t.dataset.f==='q'){UI.fEv.q=t.value;keepFocus('[data-f="q"]',render);}
+ else if(t.dataset.ff==='q'){UI.fFo.q=t.value;keepFocus('[data-ff="q"]',render);}
+ else if(t.dataset.fa==='q'){UI.fAt.q=t.value;keepFocus('[data-fa="q"]',render);}});
+document.addEventListener('change',e=>{const t=e.target;
+ if(t.dataset.k&&ED)return onDrawerField(t,true);
+ if(t.dataset.f&&t.dataset.f!=='q'){UI.fEv[t.dataset.f]=t.value;render();}
+ else if(t.dataset.ff&&t.dataset.ff!=='q'){UI.fFo[t.dataset.ff]=t.value;render();}
+ else if(t.dataset.tv!==undefined){const cat=t.dataset.tv,i=+t.dataset.i,x=DB.tax[cat][i],nv=cl1(t.value);if(!nv||nv===x.v){t.value=x.v;return;}if(DB.tax[cat].some((y,j)=>j!==i&&norm(y.v)===norm(nv))){toast('Já existe uma opção com esse nome.');t.value=x.v;return;}renameUse(cat,x.v,nv);x.v=nv;persist();render();}
+ else if(t.dataset.td!==undefined){DB.tax[t.dataset.td][+t.dataset.i].d=t.value;persist();}
+ else if(t.id==='fileIn'){handleFile(t.files[0]);t.value='';}});
+document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='s'&&ED){e.preventDefault();saveEditor(false);}else if(e.key==='Escape'&&ED&&!$('#dlg').open)tryClose();});
+window.addEventListener('beforeunload',e=>{if((ED&&ED.dirty)||(cloud()&&(_t||(typeof _saving!=='undefined'&&_saving)))){e.preventDefault();e.returnValue='';}});
+$('#bImp').onclick=()=>$('#fileIn').click();$('#bBak').onclick=doBackup;$('#bExp').onclick=doExport;
+// ================= início =================
+function initLocal(){try{const s=lsGet(LS_SNAP);if(s)SNAPS=JSON.parse(s);}catch{SNAPS=[];}
+ const raw=lsGet(LS_DB);let ok=false;if(raw){try{DB=JSON.parse(raw);for(const k of Object.values(C))if(!DB.tax[k])DB.tax[k]=clone(DEFAULT_TAX[k]);ok=true;}catch{}}
+ if(!ok&&SEED){DB=clone(SEED);persist();if(!SNAPS.length)makeSnap('Base inicial importada da planilha ESCALA_6X1_Base_de_Eventos.xlsx');}
+ render();}
+bootApp();
+</script></body></html>

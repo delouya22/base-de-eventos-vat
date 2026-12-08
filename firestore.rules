@@ -1,0 +1,11 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Só o seu usuário (identificado pelo UID) lê e escreve, e só no próprio espaço.
+    match /usuarios/{uid}/{document=**} {
+      allow read, write: if request.auth != null
+        && request.auth.uid == uid
+        && request.auth.uid == "COLE_AQUI_O_SEU_UID";
+    }
+  }
+}
