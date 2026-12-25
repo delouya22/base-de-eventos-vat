@@ -105,8 +105,9 @@ h2.pg{margin:0 0 4px;font-size:18px}
 .seg{display:flex}.seg button{border-radius:0;min-height:0}.seg button:first-child{border-radius:6px 0 0 6px}.seg button:last-child{border-radius:0 6px 6px 0;border-left:0}.seg button.on{background:var(--acc);border-color:var(--acc);color:#fff}
 .ax-wrap{overflow-x:auto;background:#fff;border:1px solid var(--line);border-radius:10px;margin-bottom:12px}
 .ax{position:relative}.ax-y{position:absolute;top:0;bottom:0;border-left:1px solid #b9c6cf}.ax-y span{position:absolute;top:4px;left:5px;font-weight:700;color:var(--acc);font-size:13px}
-.ax-m{position:absolute;top:24px;height:6px;border-left:1px solid #dde3e9}
-.ax-pt{position:absolute;width:13px;height:13px;min-height:0;padding:0;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #8a97a3;transform:translateX(-50%)}.ax-pt.on{box-shadow:0 0 0 3px var(--ink);z-index:2}
+.ax-m{position:absolute;top:24px;bottom:0;border-left:1px solid #eef1f4}.ax-ml{position:absolute;top:27px;font-size:10px;color:var(--mut);text-transform:capitalize}
+.ax-lb{position:absolute;font-size:11.5px;line-height:18px;white-space:nowrap;cursor:pointer;color:var(--ink);background:rgba(255,255,255,.85);padding:0 3px;border-radius:3px}.ax-lb.on{font-weight:700;background:#fff}
+.ax-pt{position:absolute;width:15px;height:15px;min-height:0;padding:0;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #8a97a3;transform:translateX(-50%)}.ax-pt.on{box-shadow:0 0 0 3px var(--ink);z-index:2}
 .acts,.filt{display:contents}.mfilt{display:none}#bMenu,nav#tabs .ic{display:none}
 @media(max-width:800px){
  body{font-size:15px;-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
@@ -468,6 +469,7 @@ async function bootApp(){
  catch(e){showLogin('Não consegui carregar o Firebase ('+e.message+'). Verifique a conexão e a configuração.',{btn:false});}
  document.addEventListener('visibilitychange',async()=>{if(document.hidden||!CLOUD.user||ED||_saving||_t)return;try{const r=await Cloud.remoteRev();if(r>CLOUD.rev){await cloudReload();toast('Base atualizada com mudanças de outro aparelho.');}}catch{}});}
 // ================= linha do tempo =================
+const ZOOMS=[1,1.6,2.6,4,6,9];
 const PAL=['#1f77b4','#e07b00','#2ca02c','#c23b5b','#8c5fc7','#17a2b8','#a0762a','#d1495b','#5b7c99','#7f9c1a','#b5558a','#555e66'];
 const MES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'],MS=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
 const repColor=r=>{const i=vals(C.rep).indexOf(r);return i<0?'#8a97a3':PAL[i%PAL.length];};
@@ -490,7 +492,7 @@ function vLinha(){const f=UI.fTl,{ix,base,list,semData}=tlData(),eixo=UI.tlView=
  <div class="f"><label>Ator</label><select data-ft="ator">${opt(DB.atores.map(a=>a.nome).sort(),f.ator,'Todos')}</select></div>
  <div class="f"><label>Tag</label><select data-ft="tag">${opt(tags,f.tag,'Todas')}</select></div>
  <div class="f"><label>Visualização</label><div class="seg"><button class="${eixo?'':'on'}" data-act="tl-view" data-v="lista">Lista</button><button class="${eixo?'on':''}" data-act="tl-view" data-v="eixo">Eixo</button></div></div>
- ${eixo?'':`<div class="f"><label>Ordem</label><select data-ft="dir"><option value="asc"${f.dir==='asc'?' selected':''}>Mais antigos primeiro</option><option value="desc"${f.dir==='desc'?' selected':''}>Mais recentes primeiro</option></select></div>`}</div></div>
+ ${eixo?`<div class="f"><label>Nomes</label><div class="seg"><button class="${UI.tlNames!==false?'on':''}" data-act="tl-names" data-v="1">Sim</button><button class="${UI.tlNames===false?'on':''}" data-act="tl-names" data-v="0">Não</button></div></div><div class="f"><label>Zoom do eixo</label><div class="seg"><button data-act="tl-zoom" data-d="-1">−</button><button class="on" style="min-width:46px" disabled>${Math.round(ZOOMS[UI.tlZoom||0]*100)}%</button><button data-act="tl-zoom" data-d="1">＋</button></div></div>`:`<div class="f"><label>Ordem</label><select data-ft="dir"><option value="asc"${f.dir==='asc'?' selected':''}>Mais antigos primeiro</option><option value="desc"${f.dir==='desc'?' selected':''}>Mais recentes primeiro</option></select></div>`}</div></div>
  <div class="tl-leg">${legend}${f.rep?`<button class="lg" data-act="tl-rep" data-rep="">✕ limpar</button>`:''}</div>${body}
  <p class="mut small">${list.length} evento(s) com data${semData.length?` · ${semData.length} sem data (não aparecem aqui)`:''}. Cor = repertório de ação; o selo é o grau de evidência.</p>`;}
 function tlLista(list,ix){const desc=UI.fTl.dir==='desc',L=desc?[...list].reverse():list;let h='<div class="tl">',py=null,pm=null,prev=null;
@@ -502,12 +504,17 @@ function tlLista(list,ix){const desc=UI.fTl.dir==='desc',L=desc?[...list].revers
   h+=`<div class="tl-item" data-open="${esc(e.id)}"><span class="tl-dot" style="background:${repColor(e.repertorio)}"></span><div class="tl-card"><div class="tl-top"><b>${tlLabel(e)}</b><span class="mut small">${esc(e.id)}</span>${st.grau?`<span class="badge g-${esc(st.grau)}">${esc(st.grau)}</span>`:'<span class="mut small">sem fonte</span>'}</div><div class="tl-nm">${esc(e.nome)}</div><div class="small mut">${esc([e.repertorio,e.atorPrincipal,e.local].filter(Boolean).join(' · '))}</div></div></div>`;
   prev=e;}
  return h+'</div>';}
-function tlEixo(list,ix){const y0=+list[0].data.slice(0,4),y1=+list[list.length-1].data.slice(0,4),start=`${y0}-01-01`,end=`${y1}-12-31`,total=dayN(end)-dayN(start)+1,ppd=Math.max(0.55,((($('#main')||{}).clientWidth||900)-70)/total),W=Math.round(total*ppd)+40;
- const X=iso=>20+(dayN(iso)-dayN(start))*ppd;const lanes=[];const pts=list.map(e=>{const x=X(e.data);let l=lanes.findIndex(last=>last<=x-15);if(l<0){l=lanes.length;lanes.push(0);}lanes[l]=x;return{e,x,l};});
- const H=44+Math.min(lanes.length,14)*17+16;let ticks='';
- for(let y=y0;y<=y1;y++){const x=X(`${y}-01-01`);ticks+=`<div class="ax-y" style="left:${x}px"><span>${y}</span></div>`;for(let m=2;m<=12;m++)ticks+=`<div class="ax-m" style="left:${X(`${y}-${String(m).padStart(2,'0')}-01`)}px"></div>`;}
+function tlEixo(list,ix){const y0=+list[0].data.slice(0,4),y1=+list[list.length-1].data.slice(0,4),start=`${y0}-01-01`,end=`${y1}-12-31`,total=dayN(end)-dayN(start)+1;
+ const fit=Math.max(0.55,((($('#main')||{}).clientWidth||900)-70)/total),ppd=fit*ZOOMS[UI.tlZoom||0],W=Math.round(total*ppd)+40,mpx=ppd*30.4;
+ const names=UI.tlNames!==false,maxCh=(UI.tlZoom||0)>=2?64:26,LH=names?22:17,X=iso=>20+(dayN(iso)-dayN(start))*ppd;
+ const cut=t=>t.length>maxCh?t.slice(0,maxCh-1)+'…':t;const lanes=[];
+ const pts=list.map(e=>{const x=X(e.data),lab=names?cut(e.nome):'',w=names?lab.length*5.9+16:0;let l=lanes.findIndex(last=>last<=x-9);if(l<0){l=lanes.length;lanes.push(0);}lanes[l]=x+8+w;return{e,x,l,lab};});
+ const H=Math.max(300,64+lanes.length*LH+24);let ticks='';
+ for(let y=y0;y<=y1;y++){ticks+=`<div class="ax-y" style="left:${X(`${y}-01-01`)}px"><span>${y}</span></div>`;
+  for(let m=1;m<=12;m++){const x=X(`${y}-${String(m).padStart(2,'0')}-01`),nm=MS[m-1],lab=mpx>=60?`${nm}/${String(y).slice(2)}`:mpx>=34?nm:mpx>=12?nm[0].toUpperCase():(m%3===1?nm:'');
+   if(m>1)ticks+=`<div class="ax-m" style="left:${x}px"></div>`;if(lab)ticks+=`<span class="ax-ml" style="left:${x+2}px">${lab}</span>`;}}
  const sel=UI.tlSel&&list.find(e=>e.id===UI.tlSel);
- const pt=pts.map(p=>`<button class="ax-pt${sel&&sel.id===p.e.id?' on':''}" style="left:${p.x}px;top:${34+Math.min(p.l,13)*17}px;background:${repColor(p.e.repertorio)}" data-act="tl-sel" data-id="${esc(p.e.id)}" title="${esc(tlLabel(p.e)+' — '+p.e.nome)}"></button>`).join('');
+ const pt=pts.map(p=>{const on=sel&&sel.id===p.e.id,top=56+p.l*LH,tt=esc(tlLabel(p.e)+' — '+p.e.nome);return`<button class="ax-pt${on?' on':''}" style="left:${p.x}px;top:${top}px;background:${repColor(p.e.repertorio)}" data-act="tl-sel" data-id="${esc(p.e.id)}" title="${tt}"></button>`+(p.lab?`<span class="ax-lb${on?' on':''}" style="left:${p.x+11}px;top:${top-2}px" data-act="tl-sel" data-id="${esc(p.e.id)}" title="${tt}">${esc(p.lab)}</span>`:'');}).join('');
  let det='<div class="card small mut">Toque num ponto para ver o evento.</div>';
  if(sel){const st=evStats(sel,ix);det=`<div class="card"><div class="tl-top"><b>${brDate(sel.data)}${sel.precisao!=='Dia exato'?' ~':''}</b><span class="mut small">${esc(sel.id)}</span>${st.grau?`<span class="badge g-${esc(st.grau)}">${esc(st.grau)}</span>`:''}</div><div class="tl-nm">${esc(sel.nome)}</div><div class="small mut">${esc([sel.repertorio,sel.atorPrincipal,sel.local].filter(Boolean).join(' · '))}</div>${sel.pauta?`<p class="small">${esc(sel.pauta.slice(0,260))}${sel.pauta.length>260?'…':''}</p>`:''}<button data-act="tl-open" data-id="${esc(sel.id)}">Abrir / editar</button></div>`;}
  return`<div class="ax-wrap"><div class="ax" style="width:${W}px;height:${H}px">${ticks}${pt}</div></div>${det}`;}
@@ -600,7 +607,7 @@ document.addEventListener('click',async e=>{const t=e.target;
  const act=t.closest('[data-act]');
  if(act&&!(act.tagName==='INPUT'&&act.type==='radio'&&false)){const a=act.dataset.act,i=+act.dataset.i;
   if(a==='principal'){ED.rows.forEach(r=>r.principal=false);ED.rows[i].principal=true;ED.dirty=true;return;}
-  if(a==='tl-view'){UI.tlView=act.dataset.v;render();return;}if(a==='tl-rep'){UI.fTl.rep=act.dataset.rep===UI.fTl.rep?'':act.dataset.rep;render();return;}if(a==='tl-sel'){UI.tlSel=act.dataset.id;const sc=$('.ax-wrap').scrollLeft;render();$('.ax-wrap').scrollLeft=sc;return;}if(a==='tl-open')return openEditor(act.dataset.id);if(a==='toggle-filt'){UI.filtOpen=!UI.filtOpen;render();return;}if(a==='new-ev')return openEditor(null);if(a==='save')return saveEditor(false);if(a==='save-new')return saveEditor(true);if(a==='close')return tryClose();
+  if(a==='tl-names'){UI.tlNames=act.dataset.v==='1';render();return;}if(a==='tl-zoom'){const w=$('.ax-wrap'),r=(w.scrollLeft+w.clientWidth/2)/w.scrollWidth;UI.tlZoom=Math.max(0,Math.min(ZOOMS.length-1,(UI.tlZoom||0)+ +act.dataset.d));render();const n=$('.ax-wrap');n.scrollLeft=r*n.scrollWidth-n.clientWidth/2;return;}if(a==='tl-view'){UI.tlView=act.dataset.v;render();return;}if(a==='tl-rep'){UI.fTl.rep=act.dataset.rep===UI.fTl.rep?'':act.dataset.rep;render();return;}if(a==='tl-sel'){UI.tlSel=act.dataset.id;const sc=$('.ax-wrap').scrollLeft;render();$('.ax-wrap').scrollLeft=sc;return;}if(a==='tl-open')return openEditor(act.dataset.id);if(a==='toggle-filt'){UI.filtOpen=!UI.filtOpen;render();return;}if(a==='new-ev')return openEditor(null);if(a==='save')return saveEditor(false);if(a==='save-new')return saveEditor(true);if(a==='close')return tryClose();
   if(a==='del-ev'){const id=ED.ev.id;if(await confirmDlg('Excluir evento?',`${id} — ${ED.ev.nome}\nSerão removidas também as fontes e os vínculos de atores deste evento.`,'Excluir')){DB.eventos=DB.eventos.filter(x=>x.id!==id);DB.fontes=DB.fontes.filter(x=>x.eventoId!==id);DB.ea=DB.ea.filter(x=>x.eventoId!==id);persist();closeDrawer();render();toast(`${id} excluído.`);}return;}
   if(a==='add-row'){ED.rows.push({ator:'',papel:ED.rows.length?'Apoiador':'Protagonista',obs:'',principal:!ED.rows.length});ED.dirty=true;renderDrawer();return;}
   if(a==='del-row'){const was=ED.rows[i].principal;ED.rows.splice(i,1);if(was&&ED.rows[0])ED.rows[0].principal=true;ED.dirty=true;renderDrawer();return;}
