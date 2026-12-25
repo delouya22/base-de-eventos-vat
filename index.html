@@ -2,7 +2,15 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1f5f7a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Base VAT">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
 <title>Base de Eventos — VAT-SP</title>
 <style>
 :root{--ink:#1c2733;--mut:#5d6b7a;--line:#dde3e9;--bg:#f4f6f8;--card:#fff;--acc:#1f5f7a;--acc2:#e8f1f5;--warn:#b45309;--err:#b42318;--ok:#17803d}
@@ -39,7 +47,7 @@ main{padding:18px 20px 60px;max-width:1500px;margin:0 auto}
 table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line);border-radius:10px;overflow:hidden}
 th{background:#eef2f5;text-align:left;font-size:12px;color:var(--mut);padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
 td{padding:8px 10px;border-bottom:1px solid #edf0f3;vertical-align:top}
-tr.row{cursor:pointer}tr.row:hover td{background:#f7fafc}
+tr.row{cursor:pointer}@media(hover:hover){tr.row:hover td{background:#f7fafc}}
 td.nm{min-width:260px;max-width:460px}td.sm,th.sm{white-space:nowrap}
 .mut{color:var(--mut)}.small{font-size:12px}
 .badge{display:inline-block;min-width:22px;text-align:center;border-radius:5px;padding:0 6px;font-weight:700;font-size:12px;background:#e5e9ed;color:#44525f}
@@ -83,17 +91,70 @@ h2.pg{margin:0 0 4px;font-size:18px}
 #login{position:fixed;inset:0;background:var(--bg);z-index:100;display:flex;align-items:center;justify-content:center}
 #login .box{background:#fff;border:1px solid var(--line);border-radius:14px;padding:30px 34px;width:min(420px,92vw);text-align:center;box-shadow:0 10px 40px rgba(0,0,0,.08)}
 #login h1{color:var(--acc);font-size:20px;margin:0 0 6px}#login p{color:var(--mut);margin:6px 0 18px}
+.tl{position:relative;margin-left:12px;border-left:2px solid #cfd9e0;padding-left:20px;max-width:820px}
+.tl-year{font-size:22px;font-weight:800;color:var(--acc);margin:20px 0 2px -2px}.tl-year:first-child{margin-top:4px}
+.tl-month{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);font-weight:700;margin:12px 0 6px}
+.tl-item{position:relative;margin:0 0 8px;cursor:pointer}
+.tl-dot{position:absolute;left:-29px;top:13px;width:14px;height:14px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1px #b9c6cf}
+.tl-card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 12px}.tl-item:active .tl-card{background:#eef5f8}
+@media(hover:hover){.tl-item:hover .tl-card{border-color:#9cc7d8}}
+.tl-top{display:flex;gap:8px;align-items:center}.tl-nm{font-weight:600;margin:2px 0}
+.tl-gap{margin:14px 0 14px -6px;color:var(--mut);font-size:12.5px;font-style:italic}
+.tl-leg{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.lg{border-radius:14px;padding:2px 10px;font-size:12px;min-height:0;display:inline-flex;align-items:center;gap:6px}.lg i{width:10px;height:10px;border-radius:50%;display:inline-block}.lg.on{border-color:var(--acc);background:var(--acc2)}
+.seg{display:flex}.seg button{border-radius:0;min-height:0}.seg button:first-child{border-radius:6px 0 0 6px}.seg button:last-child{border-radius:0 6px 6px 0;border-left:0}.seg button.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.ax-wrap{overflow-x:auto;background:#fff;border:1px solid var(--line);border-radius:10px;margin-bottom:12px}
+.ax{position:relative}.ax-y{position:absolute;top:0;bottom:0;border-left:1px solid #b9c6cf}.ax-y span{position:absolute;top:4px;left:5px;font-weight:700;color:var(--acc);font-size:13px}
+.ax-m{position:absolute;top:24px;height:6px;border-left:1px solid #dde3e9}
+.ax-pt{position:absolute;width:13px;height:13px;min-height:0;padding:0;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #8a97a3;transform:translateX(-50%)}.ax-pt.on{box-shadow:0 0 0 3px var(--ink);z-index:2}
+.acts,.filt{display:contents}.mfilt{display:none}#bMenu,nav#tabs .ic{display:none}
+@media(max-width:800px){
+ body{font-size:15px;-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
+ input,select,textarea{font-size:16px;padding:9px 10px}
+ button{min-height:40px}button.sm{min-height:34px;padding:4px 10px}
+ header#top{padding:calc(8px + env(safe-area-inset-top)) 14px 8px;gap:4px 8px}
+ header h1{font-size:16px;flex:1}
+ #bMenu{display:block;font-size:20px;line-height:1;padding:0 14px}
+ #status{order:3;flex-basis:100%;min-width:0;font-size:12px}
+ .acts{display:none;order:4;flex-basis:100%;flex-direction:column;gap:6px;padding-top:6px}
+ header.menu-open .acts{display:flex}.acts button{width:100%}#who{text-align:center}
+ nav#tabs{position:fixed;top:auto;bottom:0;left:0;right:0;border-top:1px solid var(--line);border-bottom:0;padding:0 4px env(safe-area-inset-bottom);z-index:15;box-shadow:0 -2px 10px rgba(0,0,0,.06)}
+ nav#tabs button{flex:0 0 auto;min-width:68px;display:flex;flex-direction:column;align-items:center;gap:1px;padding:6px 8px 5px;font-size:11px;border-bottom:0;border-top:3px solid transparent;min-height:0}
+ nav#tabs button.on{border-top-color:var(--acc)}nav#tabs .ic{display:block;font-size:18px;line-height:1.2}nav#tabs .n{margin:0;font-size:10px}
+ main{padding:12px 12px calc(88px + env(safe-area-inset-bottom))}
+ .bar{gap:8px}.bar .f{flex:1 1 44%;min-width:0}.bar .grow{flex:1 1 100%;min-width:0}
+ .bar [data-act=new-ev]{position:fixed;right:16px;bottom:calc(78px + env(safe-area-inset-bottom));z-index:14;border-radius:999px;padding:0 22px;min-height:50px;font-weight:600;box-shadow:0 6px 18px rgba(0,0,0,.3)}
+ table,tbody{display:block;border:0;background:none}thead{display:none}
+ tr{display:block;background:#fff;border:1px solid var(--line);border-radius:10px;margin:0 0 10px;padding:10px 12px}
+ td{display:block;border:0;padding:2px 0}td.sm{display:inline-block;margin-right:12px}
+ td.nm{min-width:0;max-width:none;font-weight:600;padding:4px 0}
+ td[data-l]::before{content:attr(data-l) ": ";color:var(--mut);font-size:11px;font-weight:400}
+ tr.row:active{background:#eef5f8}
+ .tx-grid{grid-template-columns:1fr}.tx-row{display:flex;flex-wrap:wrap}.tx-row input{flex:1 1 100%}.tx-row>span{margin-left:auto}
+ .ver{grid-template-columns:44px 1fr}.ver>div:last-child{grid-column:1/-1}
+ #drawer{width:100%}
+ .dr-head{padding:calc(10px + env(safe-area-inset-top)) 12px 10px;flex-wrap:wrap;gap:6px}.dr-head .t{flex-basis:100%;font-size:15px}.dr-head button{flex:1}
+ .dr-body{padding:12px 10px calc(70px + env(safe-area-inset-bottom))}.dr-body section{padding:10px}
+ .arow{display:flex;flex-wrap:wrap;gap:6px}.arow.h{display:none}.arow>*{min-width:0}
+ .arow>:nth-child(1){order:1;flex:0 0 30px}.arow>:nth-child(2){order:2;flex:1 1 50%}.arow>:nth-child(5){order:3}
+ .arow>:nth-child(3){order:4;flex:1 1 40%}.arow>:nth-child(4){order:5;flex:1 1 100%}
+.tl-dot{left:-29px}.ax-pt{width:16px;height:16px}.mfilt{display:block;flex:1 1 100%}.filt{display:none;flex:1 1 100%;flex-wrap:wrap;gap:8px}.filt.open{display:flex}
+ .grid>.c2{display:none}.grid>.c3{grid-column:span 6!important}
+ #toast{bottom:calc(88px + env(safe-area-inset-bottom))}
+ dialog{width:94vw}
+}
 @media(max-width:800px){.grid>*{grid-column:span 12!important}.arow{grid-template-columns:1fr 1fr}}
 </style>
 </head>
 <body>
 <header id="top">
   <h1>Base de Eventos — VAT-SP</h1>
+  <button id="bMenu" aria-label="Menu">⋯</button>
   <div id="status"></div>
-  <span id="who" class="mut small"></span><button id="bOut" hidden>Sair</button>
+  <div class="acts"><span id="who" class="mut small"></span><button id="bOut" hidden>Sair</button>
   <button id="bImp" title="Substitui a base atual por uma planilha .xlsx (ou backup .json)">Importar .xlsx</button>
   <button id="bBak" title="Baixa tudo (base + versões) em um arquivo .json">Backup .json</button>
-  <button id="bExp" class="primary" title="Gera o .xlsx e guarda esta versão no histórico">Exportar versão .xlsx</button>
+  <button id="bExp" class="primary" title="Gera o .xlsx e guarda esta versão no histórico">Exportar versão .xlsx</button></div>
 </header>
 <nav id="tabs"></nav>
 <main id="main"></main>
@@ -277,7 +338,7 @@ function buildXlsx(db,meta={}){
   ...sheets.map((s,i)=>({name:`xl/worksheets/sheet${i+1}.xml`,data:enc.encode(s[1])}))];
  return zipStore(files);}
 // ================= persistência e versões =================
-let SNAPS=[],UI={tab:'eventos',fEv:{q:'',rep:'',ano:'',grau:'',flag:'',sort:'asc'},fFo:{q:'',tipo:'',grau:''},fAt:{q:''}},ED=null,saveErr=false;
+let SNAPS=[],UI={tlView:(innerWidth>800?'eixo':'lista'),fTl:{q:'',rep:'',ator:'',tag:'',dir:'asc'},tlSel:'',tab:'eventos',fEv:{q:'',rep:'',ano:'',grau:'',flag:'',sort:'asc'},fFo:{q:'',tipo:'',grau:''},fAt:{q:''}},ED=null,saveErr=false;
 const lsGet=k=>{try{return localStorage.getItem(k);}catch{return null;}};
 function lsSet(k,v){try{localStorage.setItem(k,v);return true;}catch{return false;}}
 const cloud=()=>typeof CLOUD!=='undefined'&&CLOUD.mode==='cloud';
@@ -321,31 +382,31 @@ function paintStatus(){const el=$('#status'),n=DB.eventos.length;let s=`<b>${n}<
  if(!ls)s+='<b class="dirty">sem versão exportada</b>';else if(!isDirty())s+=`<b class="clean">✓ igual à v${ls.n}</b> (${brTs(ls.ts)})`;else{const d=diffDB(ls.db,DB),c=d.added.length+d.modified.length+d.removed.length;s+=`<b class="dirty">● alterações desde a v${ls.n}</b> (${brTs(ls.ts)})${c?`: +${d.added.length} novos, ~${d.modified.length} alterados${d.removed.length?`, −${d.removed.length} removidos`:''}`:' (atores/opções)'}`;}
  if(cloud())s+=' · '+({ok:'☁ sincronizado',saving:'☁ salvando…',err:'<b class="dirty">⚠ '+esc(CLOUD.msg||'sem conexão')+'</b>',idle:''}[CLOUD.state]||'');else if(saveErr)s+=' · <b class="dirty">⚠ não consegui salvar no navegador — baixe um Backup .json</b>';el.innerHTML=s;}
 function paintTabs(){const ix=buildIdx();let np=0;for(const e of DB.eventos)if(eventIssues(e,ix).length)np++;
- const T=[['eventos','Eventos',DB.eventos.length],['fontes','Fontes',DB.fontes.length],['atores','Atores',DB.atores.length],['taxonomia','Taxonomia'],['versoes','Versões',SNAPS.length],['verif','Verificações',np,np>0],['ajuda','Ajuda']];
- $('#tabs').innerHTML=T.map(([k,l,n,w])=>`<button data-tab="${k}" class="${UI.tab===k?'on':''}">${l}${n!=null?`<span class="n${w?' w':''}">${n}</span>`:''}</button>`).join('');}
+ const IC={linha:'⏳',eventos:'📅',fontes:'🔗',atores:'👥',taxonomia:'🏷️',versoes:'🕘',verif:'⚠️',ajuda:'❔'};const T=[['eventos','Eventos',DB.eventos.length],['linha','Linha do tempo'],['fontes','Fontes',DB.fontes.length],['atores','Atores',DB.atores.length],['taxonomia','Taxonomia'],['versoes','Versões',SNAPS.length],['verif','Verificações',np,np>0],['ajuda','Ajuda']];
+ $('#tabs').innerHTML=T.map(([k,l,n,w])=>`<button data-tab="${k}" class="${UI.tab===k?'on':''}"><span class="ic">${IC[k]}</span>${l}${n!=null?`<span class="n${w?' w':''}">${n}</span>`:''}</button>`).join('');}
 function paintLists(){$('#dl-atores').innerHTML=DB.atores.map(a=>`<option value="${esc(a.nome)}">`).join('');const L=[...new Set(DB.eventos.map(e=>e.local).filter(Boolean))].sort();$('#dl-locais').innerHTML=L.map(l=>`<option value="${esc(l)}">`).join('');}
-function render(){paintStatus();paintTabs();paintLists();const m=$('#main');m.innerHTML=({eventos:vEventos,fontes:vFontes,atores:vAtores,taxonomia:vTax,versoes:vVersoes,verif:vVerif,ajuda:vAjuda}[UI.tab])();}
+function render(){paintStatus();paintTabs();paintLists();const m=$('#main');m.innerHTML=({eventos:vEventos,fontes:vFontes,atores:vAtores,taxonomia:vTax,versoes:vVersoes,verif:vVerif,ajuda:vAjuda,linha:vLinha}[UI.tab])();}
 function vEventos(){const ix=buildIdx(),f=UI.fEv,cm=changeMap();let L=DB.eventos.map(e=>({e,st:evStats(e,ix),is:eventIssues(e,ix)}));
  const q=norm(f.q);L=L.filter(({e,st,is})=>(!q||norm([e.id,e.nome,e.pauta,e.resultado,e.local,e.atorPrincipal,e.tags].join(' ')).includes(q))&&(!f.rep||e.repertorio===f.rep)&&(!f.ano||e.data.slice(0,4)===f.ano)&&(!f.grau||(f.grau==='sem'?!st.grau:st.grau===f.grau))&&(f.flag!=='pend'||is.length)&&(f.flag!=='mud'||cm.has(e.id)));
  L.sort((a,b)=>f.sort==='id'?a.e.id.localeCompare(b.e.id):((a.e.data||'9999').localeCompare(b.e.data||'9999')||a.e.id.localeCompare(b.e.id))*(f.sort==='desc'?-1:1));
  const anos=[...new Set(DB.eventos.map(e=>e.data.slice(0,4)).filter(Boolean))].sort();
  const opt=(arr,v,b)=>`<option value="">${b}</option>`+arr.map(x=>`<option${x===v?' selected':''}>${esc(x)}</option>`).join('');
- return`<div class="bar"><button class="primary" data-act="new-ev">＋ Novo evento</button><div class="grow"><label>Buscar</label><input data-f="q" value="${esc(f.q)}" placeholder="nome, pauta, ator, local, tag…"></div>
+ return`<div class="bar"><button class="primary" data-act="new-ev">＋ Novo evento</button><div class="grow"><label>Buscar</label><input data-f="q" value="${esc(f.q)}" placeholder="nome, pauta, ator, local, tag…"></div><button class="ghost mfilt" data-act="toggle-filt">Filtros ${UI.filtOpen?'▴':'▾'}</button><div class="filt${UI.filtOpen?' open':''}">
  <div class="f"><label>Repertório</label><select data-f="rep">${opt(vals(C.rep),f.rep,'Todos')}</select></div>
  <div class="f" style="min-width:90px"><label>Ano</label><select data-f="ano">${opt(anos,f.ano,'Todos')}</select></div>
  <div class="f" style="min-width:110px"><label>Grau (mín.)</label><select data-f="grau">${opt([...vals(C.grau),'sem'],f.grau,'Todos')}</select></div>
  <div class="f"><label>Mostrar</label><select data-f="flag"><option value="">Todos</option><option value="pend"${f.flag==='pend'?' selected':''}>Com pendências</option><option value="mud"${f.flag==='mud'?' selected':''}>Novos/alterados desde a última versão</option></select></div>
- <div class="f" style="min-width:110px"><label>Ordem</label><select data-f="sort"><option value="asc"${f.sort==='asc'?' selected':''}>Data ↑</option><option value="desc"${f.sort==='desc'?' selected':''}>Data ↓</option><option value="id"${f.sort==='id'?' selected':''}>ID</option></select></div></div>
- ${L.length?`<table><thead><tr><th>ID</th><th>Data</th><th>Evento</th><th>Local</th><th>Repertório</th><th>Ator principal</th><th class="sm">Fontes</th><th class="sm">Grau</th><th class="sm">Atores</th><th></th></tr></thead><tbody>${L.map(({e,st,is})=>`<tr class="row" data-open="${esc(e.id)}"><td class="sm"><b>${esc(e.id)}</b>${cm.has(e.id)?`<span class="chg ${cm.get(e.id)}">${cm.get(e.id)}</span>`:''}</td><td class="sm">${brDate(e.data)}${e.precisao!=='Dia exato'?` <span class="mut small">~</span>`:''}</td><td class="nm">${esc(e.nome)}${e.tags?`<div>${e.tags.split(',').map(t=>t.trim()).filter(Boolean).map(t=>`<span class="tag">${esc(t)}</span>`).join('')}</div>`:''}</td><td>${esc(e.local)}</td><td>${esc(e.repertorio)}</td><td>${esc(e.atorPrincipal)}</td><td class="sm">${st.nF}</td><td class="sm">${st.grau?`<span class="badge g-${esc(st.grau)}">${esc(st.grau)}</span>`:'<span class="mut">—</span>'}</td><td class="sm">${st.nA}</td><td class="sm">${is.length?`<span class="flag${is.some(i=>i[0]==='erro')?' e':''}" title="${esc(is.map(i=>i[1]).join('\n'))}">⚠ ${is.length}</span>`:''}</td></tr>`).join('')}</tbody></table>`:'<div class="empty">Nenhum evento com esses filtros.</div>'}
+ <div class="f" style="min-width:110px"><label>Ordem</label><select data-f="sort"><option value="asc"${f.sort==='asc'?' selected':''}>Data ↑</option><option value="desc"${f.sort==='desc'?' selected':''}>Data ↓</option><option value="id"${f.sort==='id'?' selected':''}>ID</option></select></div></div></div>
+ ${L.length?`<table><thead><tr><th>ID</th><th>Data</th><th>Evento</th><th>Local</th><th>Repertório</th><th>Ator principal</th><th class="sm">Fontes</th><th class="sm">Grau</th><th class="sm">Atores</th><th></th></tr></thead><tbody>${L.map(({e,st,is})=>`<tr class="row" data-open="${esc(e.id)}"><td class="sm"><b>${esc(e.id)}</b>${cm.has(e.id)?`<span class="chg ${cm.get(e.id)}">${cm.get(e.id)}</span>`:''}</td><td class="sm">${brDate(e.data)}${e.precisao!=='Dia exato'?` <span class="mut small">~</span>`:''}</td><td class="nm">${esc(e.nome)}${e.tags?`<div>${e.tags.split(',').map(t=>t.trim()).filter(Boolean).map(t=>`<span class="tag">${esc(t)}</span>`).join('')}</div>`:''}</td><td data-l="Local">${esc(e.local)}</td><td data-l="Repertório">${esc(e.repertorio)}</td><td data-l="Ator">${esc(e.atorPrincipal)}</td><td class="sm" data-l="Fontes">${st.nF}</td><td class="sm" data-l="Grau">${st.grau?`<span class="badge g-${esc(st.grau)}">${esc(st.grau)}</span>`:'<span class="mut">—</span>'}</td><td class="sm" data-l="Atores">${st.nA}</td><td class="sm">${is.length?`<span class="flag${is.some(i=>i[0]==='erro')?' e':''}" title="${esc(is.map(i=>i[1]).join('\n'))}">⚠ ${is.length}</span>`:''}</td></tr>`).join('')}</tbody></table>`:'<div class="empty">Nenhum evento com esses filtros.</div>'}
  <p class="mut small">${L.length} de ${DB.eventos.length} eventos. Clique em uma linha para editar; o grau do evento é o melhor grau entre suas fontes.</p>`;}
 function vFontes(){const f=UI.fFo,q=norm(f.q);const L=DB.fontes.filter(x=>(!q||norm([x.id,x.eventoId,x.principal,x.url,x.obs].join(' ')).includes(q))&&(!f.tipo||x.tipo===f.tipo)&&(!f.grau||x.grau===f.grau)).sort((a,b)=>a.id.localeCompare(b.id));
  const opt=(arr,v,b)=>`<option value="">${b}</option>`+arr.map(x=>`<option${x===v?' selected':''}>${esc(x)}</option>`).join('');const nm=new Map(DB.eventos.map(e=>[e.id,e.nome]));
  return`<div class="bar"><div class="grow"><label>Buscar</label><input data-ff="q" value="${esc(f.q)}"></div><div class="f"><label>Tipo</label><select data-ff="tipo">${opt(vals(C.tipoF),f.tipo,'Todos')}</select></div><div class="f" style="min-width:90px"><label>Grau</label><select data-ff="grau">${opt(vals(C.grau),f.grau,'Todos')}</select></div></div>
- <table><thead><tr><th>ID</th><th>Evento</th><th>Tipo</th><th>Fonte</th><th>Data</th><th class="sm">Grau</th><th>Obs.</th></tr></thead><tbody>${L.map(x=>`<tr class="row" data-open="${esc(x.eventoId)}" data-src="${esc(x.id)}"><td class="sm"><b>${esc(x.id)}</b></td><td><b>${esc(x.eventoId)}</b> <span class="mut small">${esc((nm.get(x.eventoId)||'').slice(0,50))}</span></td><td>${esc(x.tipo)}</td><td class="nm">${esc(x.principal)}${x.url?`<div class="small"><a href="${esc(x.url)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">${esc(x.url.slice(0,70))}${x.url.length>70?'…':''}</a></div>`:''}</td><td class="sm">${brDate(x.data)}</td><td class="sm">${x.grau?`<span class="badge g-${esc(x.grau)}">${esc(x.grau)}</span>`:''}</td><td class="small mut">${esc((x.obs||'').slice(0,90))}</td></tr>`).join('')}</tbody></table><p class="mut small">${L.length} de ${DB.fontes.length} fontes. Fontes são criadas e editadas dentro do evento (clique na linha).</p>`;}
+ <table><thead><tr><th>ID</th><th>Evento</th><th>Tipo</th><th>Fonte</th><th>Data</th><th class="sm">Grau</th><th>Obs.</th></tr></thead><tbody>${L.map(x=>`<tr class="row" data-open="${esc(x.eventoId)}" data-src="${esc(x.id)}"><td class="sm"><b>${esc(x.id)}</b></td><td><b>${esc(x.eventoId)}</b> <span class="mut small">${esc((nm.get(x.eventoId)||'').slice(0,50))}</span></td><td data-l="Tipo">${esc(x.tipo)}</td><td class="nm">${esc(x.principal)}${x.url?`<div class="small"><a href="${esc(x.url)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">${esc(x.url.slice(0,70))}${x.url.length>70?'…':''}</a></div>`:''}</td><td class="sm" data-l="Data">${brDate(x.data)}</td><td class="sm" data-l="Grau">${x.grau?`<span class="badge g-${esc(x.grau)}">${esc(x.grau)}</span>`:''}</td><td class="small mut">${esc((x.obs||'').slice(0,90))}</td></tr>`).join('')}</tbody></table><p class="mut small">${L.length} de ${DB.fontes.length} fontes. Fontes são criadas e editadas dentro do evento (clique na linha).</p>`;}
 function vAtores(){const q=norm(UI.fAt.q),cnt=new Map();DB.ea.forEach(a=>cnt.set(a.ator,(cnt.get(a.ator)||0)+1));
  const L=DB.atores.filter(a=>!q||norm([a.id,a.nome,a.tipo,a.sigla,a.obs].join(' ')).includes(q));
  return`<div class="bar"><button class="primary" data-act="new-at">＋ Novo ator</button><div class="grow"><label>Buscar</label><input data-fa="q" value="${esc(UI.fAt.q)}"></div></div>
- <table><thead><tr><th>ID</th><th>Nome</th><th>Tipo</th><th>Sigla</th><th>Observações</th><th class="sm">Eventos</th><th></th></tr></thead><tbody>${L.map(a=>`<tr><td class="sm"><b>${esc(a.id)}</b></td><td>${esc(a.nome)}</td><td>${esc(a.tipo)}</td><td>${esc(a.sigla)}</td><td class="small">${esc(a.obs)}</td><td class="sm">${cnt.get(a.nome)||0}</td><td class="sm"><button class="sm" data-act="edit-at" data-id="${esc(a.id)}">Editar</button> <button class="sm danger" data-act="del-at" data-id="${esc(a.id)}">Excluir</button></td></tr>`).join('')}</tbody></table>`;}
+ <table><thead><tr><th>ID</th><th>Nome</th><th>Tipo</th><th>Sigla</th><th>Observações</th><th class="sm">Eventos</th><th></th></tr></thead><tbody>${L.map(a=>`<tr><td class="sm"><b>${esc(a.id)}</b></td><td class="nm">${esc(a.nome)}</td><td data-l="Tipo">${esc(a.tipo)}</td><td data-l="Sigla">${esc(a.sigla)}</td><td class="small">${esc(a.obs)}</td><td class="sm" data-l="Eventos">${cnt.get(a.nome)||0}</td><td class="sm"><button class="sm" data-act="edit-at" data-id="${esc(a.id)}">Editar</button> <button class="sm danger" data-act="del-at" data-id="${esc(a.id)}">Excluir</button></td></tr>`).join('')}</tbody></table>`;}
 function vTax(){return`<p class="mut">Estas listas alimentam todos os menus. Renomear atualiza os registros que usam o valor; excluir só é permitido se ninguém usa. As setas mudam a ordem (no grau de evidência, a ordem define qual é o "melhor").</p><div class="tx-grid">${Object.keys(DB.tax).map(cat=>`<div class="card"><h3>${esc(cat)}</h3>${DB.tax[cat].map((x,i)=>{const u=usage(cat,x.v);return cat===C.sn?`<div class="tx-row"><input value="${esc(x.v)}" disabled><span></span><span></span><span></span></div>`:`<div class="tx-row"><input data-tv="${esc(cat)}" data-i="${i}" value="${esc(x.v)}"><input data-td="${esc(cat)}" data-i="${i}" value="${esc(x.d)}" placeholder="descrição"><span class="mut small" title="registros que usam">${u}×</span><span><button class="sm ghost" data-act="tx-up" data-cat="${esc(cat)}" data-i="${i}">↑</button><button class="sm ghost" data-act="tx-dn" data-cat="${esc(cat)}" data-i="${i}">↓</button><button class="sm ghost danger" data-act="tx-del" data-cat="${esc(cat)}" data-i="${i}">✕</button></span></div>`;}).join('')}${cat===C.sn?'':`<button class="sm" data-act="tx-add" data-cat="${esc(cat)}">＋ adicionar opção</button>`}</div>`).join('')}</div>`;}
 function vVersoes(){const ls=lastSnap(),cur=ls&&isDirty()?diffDB(ls.db,DB):null;
  return`<div class="card"><h3>Estado atual</h3><p>${!ls?'Nenhuma versão ainda.':!isDirty()?`Igual à <b>v${ls.n}</b> (${brTs(ls.ts)}).`:`Há alterações desde a <b>v${ls.n}</b> (${brTs(ls.ts)}).`}</p>${cur&&(cur.added.length+cur.modified.length+cur.removed.length)?`<p class="small">${cur.added.length?`<b>Novos:</b> ${cur.added.join(', ')}. `:''}${cur.modified.length?`<b>Alterados:</b> ${cur.modified.join(', ')}. `:''}${cur.removed.length?`<b>Removidos:</b> ${cur.removed.join(', ')}.`:''}</p>`:''}<button class="primary" data-act="export">Exportar nova versão .xlsx</button> <button data-act="bak">Backup completo .json</button> <button data-act="restore-json">Restaurar de backup .json…</button></div>
@@ -406,6 +467,50 @@ async function bootApp(){
  try{await Cloud.init(onUser);$('#loginForm').hidden=false;if(!CLOUD.user)showLogin('Acesso restrito. Entre com seu e-mail e senha.');}
  catch(e){showLogin('Não consegui carregar o Firebase ('+e.message+'). Verifique a conexão e a configuração.',{btn:false});}
  document.addEventListener('visibilitychange',async()=>{if(document.hidden||!CLOUD.user||ED||_saving||_t)return;try{const r=await Cloud.remoteRev();if(r>CLOUD.rev){await cloudReload();toast('Base atualizada com mudanças de outro aparelho.');}}catch{}});}
+// ================= linha do tempo =================
+const PAL=['#1f77b4','#e07b00','#2ca02c','#c23b5b','#8c5fc7','#17a2b8','#a0762a','#d1495b','#5b7c99','#7f9c1a','#b5558a','#555e66'];
+const MES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'],MS=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+const repColor=r=>{const i=vals(C.rep).indexOf(r);return i<0?'#8a97a3':PAL[i%PAL.length];};
+function tlLabel(e){const[y,m,d]=e.data.split('-');if(e.precisao==='Ano aproximado')return`${y} ~`;if(e.precisao==='Mês aproximado')return`${MS[+m-1]}/${y} ~`;return`${d} ${MS[+m-1]}`;}
+const dayN=iso=>Date.parse(iso+'T00:00:00Z')/864e5;
+function tlData(){const f=UI.fTl,ix=buildIdx(),q=norm(f.q);
+ const base=DB.eventos.filter(e=>e.data&&(!q||norm([e.nome,e.pauta,e.resultado,e.local,e.atorPrincipal,e.tags].join(' ')).includes(q))&&(!f.ator||(ix.a.get(e.id)||[]).some(a=>a.ator===f.ator))&&(!f.tag||(e.tags||'').split(',').map(t=>t.trim()).includes(f.tag)));
+ const list=base.filter(e=>!f.rep||e.repertorio===f.rep).sort((a,b)=>a.data.localeCompare(b.data)||a.id.localeCompare(b.id));
+ return{ix,base,list,semData:DB.eventos.filter(e=>!e.data)};}
+function vLinha(){const f=UI.fTl,{ix,base,list,semData}=tlData(),eixo=UI.tlView==='eixo';
+ const tags=[...new Set(DB.eventos.flatMap(e=>(e.tags||'').split(',').map(t=>t.trim()).filter(Boolean)))].sort();
+ const opt=(arr,v,b)=>`<option value="">${b}</option>`+arr.map(x=>`<option${x===v?' selected':''}>${esc(x)}</option>`).join('');
+ const cnt=new Map();base.forEach(e=>cnt.set(e.repertorio,(cnt.get(e.repertorio)||0)+1));
+ const legend=[...cnt.entries()].sort((a,b)=>b[1]-a[1]).map(([r,n])=>`<button class="lg${f.rep===r?' on':''}" data-act="tl-rep" data-rep="${esc(r)}"><i style="background:${repColor(r)}"></i>${esc(r||'(sem repertório)')} <b>${n}</b></button>`).join('');
+ let body='';
+ if(!list.length)body='<div class="empty">Nenhum evento com data para mostrar.</div>';
+ else if(eixo)body=tlEixo(list,ix);
+ else body=tlLista(list,ix);
+ return`<div class="bar"><button class="primary" data-act="new-ev">＋ Novo evento</button><div class="grow"><label>Buscar</label><input data-ft="q" value="${esc(f.q)}" placeholder="nome, pauta, ator, local, tag…"></div><button class="ghost mfilt" data-act="toggle-filt">Filtros ${UI.filtOpen?'▴':'▾'}</button><div class="filt${UI.filtOpen?' open':''}">
+ <div class="f"><label>Ator</label><select data-ft="ator">${opt(DB.atores.map(a=>a.nome).sort(),f.ator,'Todos')}</select></div>
+ <div class="f"><label>Tag</label><select data-ft="tag">${opt(tags,f.tag,'Todas')}</select></div>
+ <div class="f"><label>Visualização</label><div class="seg"><button class="${eixo?'':'on'}" data-act="tl-view" data-v="lista">Lista</button><button class="${eixo?'on':''}" data-act="tl-view" data-v="eixo">Eixo</button></div></div>
+ ${eixo?'':`<div class="f"><label>Ordem</label><select data-ft="dir"><option value="asc"${f.dir==='asc'?' selected':''}>Mais antigos primeiro</option><option value="desc"${f.dir==='desc'?' selected':''}>Mais recentes primeiro</option></select></div>`}</div></div>
+ <div class="tl-leg">${legend}${f.rep?`<button class="lg" data-act="tl-rep" data-rep="">✕ limpar</button>`:''}</div>${body}
+ <p class="mut small">${list.length} evento(s) com data${semData.length?` · ${semData.length} sem data (não aparecem aqui)`:''}. Cor = repertório de ação; o selo é o grau de evidência.</p>`;}
+function tlLista(list,ix){const desc=UI.fTl.dir==='desc',L=desc?[...list].reverse():list;let h='<div class="tl">',py=null,pm=null,prev=null;
+ for(const e of L){const y=e.data.slice(0,4),m=e.data.slice(5,7);
+  if(prev){const gap=Math.abs(dayN(e.data)-dayN(prev.data));if(gap>=60)h+=`<div class="tl-gap">⋯ ${Math.round(gap/30.4)} meses sem eventos registrados</div>`;}
+  if(y!==py){h+=`<div class="tl-year">${y}</div>`;py=y;pm=null;}
+  if(m!==pm){h+=`<div class="tl-month">${MES[+m-1]}</div>`;pm=m;}
+  const st=evStats(e,ix);
+  h+=`<div class="tl-item" data-open="${esc(e.id)}"><span class="tl-dot" style="background:${repColor(e.repertorio)}"></span><div class="tl-card"><div class="tl-top"><b>${tlLabel(e)}</b><span class="mut small">${esc(e.id)}</span>${st.grau?`<span class="badge g-${esc(st.grau)}">${esc(st.grau)}</span>`:'<span class="mut small">sem fonte</span>'}</div><div class="tl-nm">${esc(e.nome)}</div><div class="small mut">${esc([e.repertorio,e.atorPrincipal,e.local].filter(Boolean).join(' · '))}</div></div></div>`;
+  prev=e;}
+ return h+'</div>';}
+function tlEixo(list,ix){const y0=+list[0].data.slice(0,4),y1=+list[list.length-1].data.slice(0,4),start=`${y0}-01-01`,end=`${y1}-12-31`,total=dayN(end)-dayN(start)+1,ppd=Math.max(0.55,((($('#main')||{}).clientWidth||900)-70)/total),W=Math.round(total*ppd)+40;
+ const X=iso=>20+(dayN(iso)-dayN(start))*ppd;const lanes=[];const pts=list.map(e=>{const x=X(e.data);let l=lanes.findIndex(last=>last<=x-15);if(l<0){l=lanes.length;lanes.push(0);}lanes[l]=x;return{e,x,l};});
+ const H=44+Math.min(lanes.length,14)*17+16;let ticks='';
+ for(let y=y0;y<=y1;y++){const x=X(`${y}-01-01`);ticks+=`<div class="ax-y" style="left:${x}px"><span>${y}</span></div>`;for(let m=2;m<=12;m++)ticks+=`<div class="ax-m" style="left:${X(`${y}-${String(m).padStart(2,'0')}-01`)}px"></div>`;}
+ const sel=UI.tlSel&&list.find(e=>e.id===UI.tlSel);
+ const pt=pts.map(p=>`<button class="ax-pt${sel&&sel.id===p.e.id?' on':''}" style="left:${p.x}px;top:${34+Math.min(p.l,13)*17}px;background:${repColor(p.e.repertorio)}" data-act="tl-sel" data-id="${esc(p.e.id)}" title="${esc(tlLabel(p.e)+' — '+p.e.nome)}"></button>`).join('');
+ let det='<div class="card small mut">Toque num ponto para ver o evento.</div>';
+ if(sel){const st=evStats(sel,ix);det=`<div class="card"><div class="tl-top"><b>${brDate(sel.data)}${sel.precisao!=='Dia exato'?' ~':''}</b><span class="mut small">${esc(sel.id)}</span>${st.grau?`<span class="badge g-${esc(st.grau)}">${esc(st.grau)}</span>`:''}</div><div class="tl-nm">${esc(sel.nome)}</div><div class="small mut">${esc([sel.repertorio,sel.atorPrincipal,sel.local].filter(Boolean).join(' · '))}</div>${sel.pauta?`<p class="small">${esc(sel.pauta.slice(0,260))}${sel.pauta.length>260?'…':''}</p>`:''}<button data-act="tl-open" data-id="${esc(sel.id)}">Abrir / editar</button></div>`;}
+ return`<div class="ax-wrap"><div class="ax" style="width:${W}px;height:${H}px">${ticks}${pt}</div></div>${det}`;}
 // ================= editor de evento =================
 const PEND=new Map();
 function addTaxIfNew(cat,v){v=cl1(v);if(!v)return;if(!DB.tax[cat])DB.tax[cat]=[];if(!DB.tax[cat].some(x=>x.v===v))DB.tax[cat].push({v,d:''});}
@@ -422,7 +527,7 @@ function openEditor(id,srcId){let ev,rows,srcs;
 function renderDrawer(){const dr=$('#drawer'),old=dr.querySelector('.dr-body'),sc=old?old.scrollTop:0,{ev,rows,srcs}=ED;
  const tagCount=new Map();DB.eventos.forEach(e=>(e.tags||'').split(',').map(t=>t.trim()).filter(Boolean).forEach(t=>tagCount.set(t,(tagCount.get(t)||0)+1)));const topTags=[...tagCount.entries()].sort((a,b)=>b[1]-a[1]).slice(0,14).map(x=>x[0]);
  const inp=(s,i,k,v,extra='')=>`data-s="${s}" data-i="${i}" data-k="${k}" value="${esc(v)}" ${extra}`;
- dr.innerHTML=`<div class="dr-head"><div class="t">${ED.isNew?'Novo evento':'Evento'} <span class="mut">${esc(ev.id)}</span></div>${ED.isNew?'':'<button class="danger" data-act="del-ev">Excluir</button>'}<button data-act="close">Fechar</button><button data-act="save-new">Salvar e novo</button><button class="primary" data-act="save">Salvar (Ctrl+S)</button></div>
+ dr.innerHTML=`<div class="dr-head"><div class="t">${ED.isNew?'Novo evento':'Evento'} <span class="mut">${esc(ev.id)}</span></div>${ED.isNew?'':'<button class="danger" data-act="del-ev">Excluir</button>'}<button data-act="close">Fechar</button><button data-act="save-new">Salvar e novo</button><button class="primary" data-act="save" title="Ctrl+S">Salvar</button></div>
  <div class="dr-body"><section><h3>Evento</h3><div class="grid">
  <div class="c2"><label>ID</label><input value="${esc(ev.id)}" disabled></div>
  <div class="c3"><label>Data *</label><input type="date" ${inp('ev',0,'data',ev.data)}></div>
@@ -495,7 +600,7 @@ document.addEventListener('click',async e=>{const t=e.target;
  const act=t.closest('[data-act]');
  if(act&&!(act.tagName==='INPUT'&&act.type==='radio'&&false)){const a=act.dataset.act,i=+act.dataset.i;
   if(a==='principal'){ED.rows.forEach(r=>r.principal=false);ED.rows[i].principal=true;ED.dirty=true;return;}
-  if(a==='new-ev')return openEditor(null);if(a==='save')return saveEditor(false);if(a==='save-new')return saveEditor(true);if(a==='close')return tryClose();
+  if(a==='tl-view'){UI.tlView=act.dataset.v;render();return;}if(a==='tl-rep'){UI.fTl.rep=act.dataset.rep===UI.fTl.rep?'':act.dataset.rep;render();return;}if(a==='tl-sel'){UI.tlSel=act.dataset.id;const sc=$('.ax-wrap').scrollLeft;render();$('.ax-wrap').scrollLeft=sc;return;}if(a==='tl-open')return openEditor(act.dataset.id);if(a==='toggle-filt'){UI.filtOpen=!UI.filtOpen;render();return;}if(a==='new-ev')return openEditor(null);if(a==='save')return saveEditor(false);if(a==='save-new')return saveEditor(true);if(a==='close')return tryClose();
   if(a==='del-ev'){const id=ED.ev.id;if(await confirmDlg('Excluir evento?',`${id} — ${ED.ev.nome}\nSerão removidas também as fontes e os vínculos de atores deste evento.`,'Excluir')){DB.eventos=DB.eventos.filter(x=>x.id!==id);DB.fontes=DB.fontes.filter(x=>x.eventoId!==id);DB.ea=DB.ea.filter(x=>x.eventoId!==id);persist();closeDrawer();render();toast(`${id} excluído.`);}return;}
   if(a==='add-row'){ED.rows.push({ator:'',papel:ED.rows.length?'Apoiador':'Protagonista',obs:'',principal:!ED.rows.length});ED.dirty=true;renderDrawer();return;}
   if(a==='del-row'){const was=ED.rows[i].principal;ED.rows.splice(i,1);if(was&&ED.rows[0])ED.rows[0].principal=true;ED.dirty=true;renderDrawer();return;}
@@ -516,17 +621,20 @@ function keepFocus(sel,fn){const a=document.activeElement,pos=a&&a.selectionStar
 document.addEventListener('input',e=>{const t=e.target;
  if(t.dataset.k&&ED)return onDrawerField(t,false);
  if(t.dataset.f==='q'){UI.fEv.q=t.value;keepFocus('[data-f="q"]',render);}
+ else if(t.dataset.ft==='q'){UI.fTl.q=t.value;keepFocus('[data-ft="q"]',render);}
  else if(t.dataset.ff==='q'){UI.fFo.q=t.value;keepFocus('[data-ff="q"]',render);}
  else if(t.dataset.fa==='q'){UI.fAt.q=t.value;keepFocus('[data-fa="q"]',render);}});
 document.addEventListener('change',e=>{const t=e.target;
  if(t.dataset.k&&ED)return onDrawerField(t,true);
  if(t.dataset.f&&t.dataset.f!=='q'){UI.fEv[t.dataset.f]=t.value;render();}
+ else if(t.dataset.ft&&t.dataset.ft!=='q'){UI.fTl[t.dataset.ft]=t.value;render();}
  else if(t.dataset.ff&&t.dataset.ff!=='q'){UI.fFo[t.dataset.ff]=t.value;render();}
  else if(t.dataset.tv!==undefined){const cat=t.dataset.tv,i=+t.dataset.i,x=DB.tax[cat][i],nv=cl1(t.value);if(!nv||nv===x.v){t.value=x.v;return;}if(DB.tax[cat].some((y,j)=>j!==i&&norm(y.v)===norm(nv))){toast('Já existe uma opção com esse nome.');t.value=x.v;return;}renameUse(cat,x.v,nv);x.v=nv;persist();render();}
  else if(t.dataset.td!==undefined){DB.tax[t.dataset.td][+t.dataset.i].d=t.value;persist();}
  else if(t.id==='fileIn'){handleFile(t.files[0]);t.value='';}});
 document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='s'&&ED){e.preventDefault();saveEditor(false);}else if(e.key==='Escape'&&ED&&!$('#dlg').open)tryClose();});
 window.addEventListener('beforeunload',e=>{if((ED&&ED.dirty)||(cloud()&&(_t||(typeof _saving!=='undefined'&&_saving)))){e.preventDefault();e.returnValue='';}});
+$('#bMenu').onclick=()=>$('#top').classList.toggle('menu-open');$('.acts').addEventListener('click',e=>{if(e.target.closest('button'))$('#top').classList.remove('menu-open');});
 $('#bImp').onclick=()=>$('#fileIn').click();$('#bBak').onclick=doBackup;$('#bExp').onclick=doExport;
 // ================= início =================
 function initLocal(){try{const s=lsGet(LS_SNAP);if(s)SNAPS=JSON.parse(s);}catch{SNAPS=[];}
@@ -534,4 +642,5 @@ function initLocal(){try{const s=lsGet(LS_SNAP);if(s)SNAPS=JSON.parse(s);}catch{
  if(!ok&&SEED){DB=clone(SEED);persist();if(!SNAPS.length)makeSnap('Base inicial importada da planilha ESCALA_6X1_Base_de_Eventos.xlsx');}
  render();}
 bootApp();
+if('serviceWorker' in navigator&&/^https?:/.test(location.protocol))window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 </script></body></html>
